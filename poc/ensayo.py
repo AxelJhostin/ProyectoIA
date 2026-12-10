@@ -14,8 +14,6 @@ import tempfile
 import time
 from urllib.request import ProxyHandler, Request, build_opener
 
-import pypdf
-
 ROOT = Path(__file__).resolve().parent
 EMBED = "qwen3-embedding:0.6b"
 HTTP = build_opener(ProxyHandler({}))
@@ -73,6 +71,8 @@ def embed(texts):
 
 
 def index(directory, report):
+    import pypdf
+
     pages = []
     for doc in "AB":
         pdf = ROOT / "pdf" / f"circular-{doc}.pdf"
@@ -189,6 +189,8 @@ def run_case(db, model, case, repetition, mode):
 
 
 def main():
+    import pypdf
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", choices=["qwen3:8b", "qwen3:4b", "qwen3.5:4b"], default="qwen3:8b")
     parser.add_argument("--rounds", type=int, default=2)

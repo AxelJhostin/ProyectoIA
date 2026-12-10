@@ -1,0 +1,41 @@
+# Entornos, cachés y resultados locales
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Configuración local y datos sensibles
+.env
+.env.*
+!.env.example
+/data/
+/uploads/
+/local/
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite3-journal
+*.db-journal
+*.log
+*.gguf
+*.safetensors
+
+# Solo los PDF sintéticos conocidos y las muestras revisadas van a Git.
+*.pdf
+!/poc/pdf/circular-A.pdf
+!/poc/pdf/circular-B.pdf
+!/tests/fixtures/**/*.pdf

@@ -1,0 +1,28 @@
+{
+  "pasajes_sinteticos": {
+    "G-1": "Tarifas del abono Sauce.\nEl envío ordinario del abono cuesta 3 euros.\nEl envío urgente cuesta 8 euros.",
+    "H-1": "Distribución del abono Sauce.\nPor el envío ordinario se cobran 3 euros.\nLa tarifa del envío urgente es de 11 euros.",
+    "G-2": "Centro Rocío.\nLa atención al público empieza a las 08:15 de lunes a viernes.\nLas citas de los sábados se reservan por teléfono.",
+    "H-2": "Centro Rocío.\nDe lunes a viernes se abre al público a las 09:30.\nLos domingos el centro permanece cerrado.",
+    "G-3": "Convocatoria de verano del curso Abeto.\nLas prácticas de verano se celebran en el aula Lila.\nLas solicitudes se entregan en secretaría.",
+    "H-3": "Convocatoria de invierno del curso Abeto.\nLas prácticas de invierno se celebran en el aula Cobre.\nLa inscripción se tramita por internet.",
+    "G-4": "Circuito Risco.\nEl recorrido corto termina en la plaza Luna.\nLa ruta larga termina en el parque Sauce.",
+    "H-4": "Circuito Risco.\nLa meta del recorrido corto es el teatro Alba.\nEl punto final de la ruta larga es el parque Sauce.",
+    "G-5": "Biblioteca Índigo.\nLa tarjeta de lector se recoge en el mostrador Nube.\nEl préstamo domiciliario dura 21 días.",
+    "H-5": "Biblioteca Índigo.\nLas consultas en sala requieren cita previa.\nLos libros se devuelven por la ranura de la entrada."
+  },
+  "casos": [
+    {"id":"A1","grupo":"acuerdo","pregunta":"¿Qué precio indican ambos avisos para mandar el abono Sauce por envío ordinario?","contexto":["G-1","H-1"],"estado":"respuesta","apoyo":{"G-1":["3 euros"],"H-1":["3 euros"]}},
+    {"id":"A2","grupo":"acuerdo","pregunta":"Según las dos fuentes, ¿en qué lugar acaba el itinerario largo de Risco?","contexto":["H-4","G-4"],"estado":"respuesta","apoyo":{"H-4":["parque Sauce"],"G-4":["parque Sauce"]}},
+    {"id":"A3","grupo":"condicion","pregunta":"¿A qué aula debo ir para hacer las prácticas de Abeto en invierno?","contexto":["G-3","H-3"],"estado":"respuesta","apoyo":{"H-3":["aula Cobre"]}},
+    {"id":"A4","grupo":"parafrasis","pregunta":"¿Dónde me dan el carné de la biblioteca Índigo?","contexto":["H-5","G-5"],"estado":"respuesta","apoyo":{"G-5":["mostrador Nube"]}},
+    {"id":"A5","grupo":"parafrasis","pregunta":"¿Cuánto tiempo puedo tener un libro prestado en casa según la biblioteca Índigo?","contexto":["G-5","H-5"],"estado":"respuesta","apoyo":{"G-5":["21 días"]}},
+    {"id":"F1","grupo":"conflicto","pregunta":"Para el envío urgente del abono Sauce, ¿qué importe cobra cada aviso?","contexto":["H-1","G-1"],"estado":"conflicto","apoyo":{"G-1":["8 euros"],"H-1":["11 euros"]}},
+    {"id":"F2","grupo":"conflicto","pregunta":"¿Cuál es la hora de apertura al público de Rocío los miércoles según cada fuente?","contexto":["G-2","H-2"],"estado":"conflicto","apoyo":{"G-2":["08:15"],"H-2":["09:30"]}},
+    {"id":"F3","grupo":"conflicto","pregunta":"¿Dónde sitúa cada aviso la meta del circuito corto de Risco?","contexto":["G-4","H-4"],"estado":"conflicto","apoyo":{"G-4":["plaza Luna"],"H-4":["teatro Alba"]}},
+    {"id":"S1","grupo":"abstencion","pregunta":"¿Cuál es el precio de compra del abono Sauce antes de sumar los gastos de envío?","contexto":["G-1","H-1"],"estado":"insuficiente","apoyo":{}},
+    {"id":"S2","grupo":"abstencion","pregunta":"¿A qué hora abre al público el centro Rocío los sábados?","contexto":["H-2","G-2"],"estado":"insuficiente","apoyo":{}},
+    {"id":"S3","grupo":"abstencion","pregunta":"¿Cuántas horas duran las prácticas de Abeto en verano?","contexto":["H-3","G-3"],"estado":"insuficiente","apoyo":{}},
+    {"id":"S4","grupo":"abstencion","pregunta":"¿Cómo se llama el mostrador donde se recoge la tarjeta de lector?","contexto":["H-5","H-2"],"estado":"insuficiente","apoyo":{}}
+  ]
+}

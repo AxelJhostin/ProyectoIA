@@ -1,8 +1,28 @@
 # PoC de consulta documental en Windows
 
-**Decisión propuesta.** Adoptar como base del MVP un servicio local con `pypdf` para PDF textuales sencillos, SQLite para evidencia y vectores, búsqueda exacta restringida a la selección y Ollama para embeddings y generación. Mantener `qwen3:8b` con citas literales como referencia provisional. La PoC verificó la procedencia y el aislamiento en los casos ensayados. También encontró fallos de generación y poco margen de RAM que impiden dar por aceptada la consulta documental del producto.
+**Decisión aprobada.** Adoptar como base del MVP un servicio local con `pypdf` para PDF textuales sencillos, SQLite para evidencia y vectores, búsqueda exacta restringida a la selección y Ollama para embeddings y generación. Mantener `qwen3:8b` con citas literales como referencia provisional. La PoC verificó la procedencia y el aislamiento en los casos ensayados. También encontró fallos de generación y poco margen de RAM que impiden dar por aceptada la consulta documental del producto.
 
-## Resultados
+## Última comparación de generación
+
+**Resultado del 10 de diciembre de 2026.** Ambas versiones acertaron 20 de 27 preguntas (74,1 %). El ajuste final corrigió A1, P4, N5 y T1, y perdió C1–C4. Conservar como referencia la versión anterior de una llamada, identificada por `ADJUSTED` en [confirmar.py](../poc/confirmar.py). La variante extractiva queda como experimento. La decisión se basa en la pérdida de sensibilidad ante contradicciones explícitas, un requisito de CA-09.
+
+| Indicador | Nuevas, anterior → final | Regresión, anterior → final | Total, anterior → final |
+|---|---:|---:|---:|
+| Aciertos | 10/12 → 11/12 | 10/15 → 9/15 | 20/27 → 20/27 |
+| Falsos conflictos sobre preguntas sin conflicto | 1/9 → 0/9 | 4/11 → 1/11 | 5/20 → 1/20 |
+| Conflictos reales correctamente resueltos | 3/3 → 3/3 | 4/4 → 0/4 | 7/7 → 3/7 |
+| Abstenciones correctas | 4/4 → 4/4 | 3/5 → 4/5 | 7/9 → 8/9 |
+| Respuestas correctas con evidencia sin conflicto | 3/5 → 4/5 | 3/6 → 5/6 | 6/11 → 9/11 |
+
+Se revisaron los 54 registros, los hashes del código de la prueba final y de ambos conjuntos de preguntas, la pertenencia de citas al contexto y la correspondencia con los pasajes esperados. Los 15 registros anteriores de regresión se reutilizaron. Se ejecutaron 39 consultas nuevas, con los pasajes fijados antes de generar. En las 12 preguntas nuevas, la mediana de generación pasó de 2,90 a 2,12 s (aproximadamente 27 % menos). El tiempo excluye la recuperación y la carga inicial. Fue una ronda sobre datos sintéticos. Los totales son descriptivos y combinan casos conocidos con preguntas nuevas.
+
+- C1, C2 y C4 contienen dos citas correctas con valores distintos. El indicador `incompatibles` fue falso. La respuesta muestra ambos valores pero omite advertir del desacuerdo.
+- En C3, la cita reproduce «nueve días naturales» y el valor generado es «9». La comparación literal del campo auxiliar provocó un error. El texto literal y la representación numérica requieren comprobaciones diferentes.
+- En N2, las dos variantes usaron precios de renovación para preguntar por una primera compra. A4 y P1 continuaron como abstenciones indebidas. Los resultados muestran que una cita auténtica puede ser irrelevante y que el modelo tiene dificultades con algunas paráfrasis.
+
+Evidencia reproducible en el [resumen por pregunta](../poc/resultados/ultima-prueba/resumen.md), los [registros con salidas originales](../poc/resultados/ultima-prueba/resultados.json) y los casos de [regresión](../poc/generacion/confirmacion.json) y [confirmación final](../poc/generacion/ultima_prueba.json). Las implicaciones para el producto están en la [arquitectura aprobada](05-arquitectura.md).
+
+## Resultados de la PoC inicial
 
 Cada fila contiene 14 consultas reales. Un acierto exige el estado esperado, el dato, las páginas de referencia y citas literales válidas. Una abstención válida requiere estado de evidencia insuficiente y lista de citas vacía. La revisión de las respuestas complementa la comprobación automática. Los enlaces contienen los resultados por consulta; en el mismo directorio está `memoria.jsonl` con las muestras del sistema.
 

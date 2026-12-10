@@ -1,0 +1,15 @@
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/integration"]
+pythonpath = ["src"]
+addopts = "--strict-config --strict-markers -ra -m 'not e2e'"
+markers = [
+    "e2e: aceptación con navegador o motor local real, requiere ejecución explícita",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+extend-exclude = ["poc"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]

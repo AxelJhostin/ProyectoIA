@@ -86,6 +86,6 @@ A y B son **roles de prueba** para dos documentos distinguibles. Se podrán usar
 | Rúbrica del profesor | Pendiente. Determinará ponderación, entregables académicos y si algún experimento pasa a ser obligatorio. |
 | Corpus académico | Pendiente. Quedan por seleccionar los documentos autorizados, volumen representativo, preguntas y pasajes anotados. |
 | Límites operativos y objetivos de calidad | Proponer tras medir la PoC y conocer el corpus. Incluye tamaño/páginas, contexto útil, latencia aceptable y umbrales de evaluación. El benchmark exploratorio del 8B es un punto de partida. |
-| Arquitectura y dependencias de producción | Validar con los resultados de la PoC. Documentar qué extractor, modelo e índice cumplen los escenarios y qué fallos justifican otra opción. |
+| Versiones de las dependencias | La [arquitectura aprobada](05-arquitectura.md) fija los componentes. Registrar las versiones efectivamente probadas y el archivo de bloqueo al preparar el entorno del MVP. |
 
-La siguiente fase técnica puede ensayar CA-03 a CA-10 y la medición de CA-14 con entradas pequeñas controladas. La aceptación del producto completo requiere además la biblioteca, el visor, la persistencia y el recorrido web descritos arriba.
+La [última comparación de generación](02-viabilidad-y-poc.md) aporta evidencia parcial sobre CA-06, CA-07 y CA-09 con pasajes fijados. La aceptación del producto completo requiere además la biblioteca, el visor, la persistencia y el recorrido web descritos arriba.

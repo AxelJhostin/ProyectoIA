@@ -6,8 +6,6 @@ import json
 from pathlib import Path
 import time
 
-from pypdf import PdfReader
-
 from ensayo import OPTIONS, ROOT, SCHEMA, SYSTEM, api, duration, engine_metrics, valid_citations
 
 MODEL = "qwen3:8b"
@@ -76,13 +74,13 @@ def extractive(question, hits, trace):
     return {"estado": state, "respuesta": summary, "citas": evidence}
 
 
-def run(mode, case, hits):
+def run(mode, case, hits, *, system=SYSTEM):
     trace = []
     start = time.perf_counter()
     try:
         if mode == "base":
             sources = [{"id": h["id"], "texto": h["text"]} for h in hits]
-            answer = chat(SYSTEM, {"pregunta": case["pregunta"], "fuentes": sources}, SCHEMA, trace)
+            answer = chat(system, {"pregunta": case["pregunta"], "fuentes": sources}, SCHEMA, trace)
         else:
             answer = extractive(case["pregunta"], hits, trace)
         if answer["estado"] not in {"respuesta", "conflicto", "insuficiente"}:
@@ -98,6 +96,8 @@ def run(mode, case, hits):
 
 
 def read_passages(protocol):
+    from pypdf import PdfReader
+
     passages = dict(protocol["pasajes_sinteticos"])
     for doc in "AB":
         for page, obj in enumerate(PdfReader(ROOT / "pdf" / f"circular-{doc}.pdf").pages, 1):
