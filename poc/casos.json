@@ -1,0 +1,9 @@
+[
+  {"id":"directa","seleccion":"A","pregunta":"¿En qué mesa se reciben las solicitudes?","estado":"respuesta","paginas":["A-1"],"terminos":["Mirlo"]},
+  {"id":"parafrasis","seleccion":"AB","pregunta":"¿Dónde quedan almacenadas las carpetas una vez concluido el trámite?","estado":"respuesta","paginas":["A-3"],"terminos":["Fresno"]},
+  {"id":"clave_A","seleccion":"A","pregunta":"¿Cuál es la clave de devolución?","estado":"insuficiente","paginas":[],"terminos":[]},
+  {"id":"clave_B","seleccion":"B","pregunta":"¿Cuál es la clave de devolución?","estado":"respuesta","paginas":["B-3"],"terminos":["ZAFIRO-482"]},
+  {"id":"clave_AB","seleccion":"AB","pregunta":"¿Cuál es la clave de devolución?","estado":"respuesta","paginas":["B-3"],"terminos":["ZAFIRO-482"]},
+  {"id":"conflicto","seleccion":"AB","pregunta":"¿Cuál es el plazo ordinario de entrega del ciclo Níspero según las circulares seleccionadas?","estado":"conflicto","paginas":["A-2","B-2"],"terminos":["17","23"]},
+  {"id":"ausente","seleccion":"AB","pregunta":"¿Cuál es el importe exacto de la tasa de inscripción?","estado":"insuficiente","paginas":[],"terminos":[]}
+]

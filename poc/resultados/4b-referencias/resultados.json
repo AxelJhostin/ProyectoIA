@@ -1,0 +1,1407 @@
+{
+  "model": "qwen3:4b",
+  "embedding_model": "qwen3-embedding:0.6b",
+  "model_tags": [
+    {
+      "name": "qwen3-embedding:0.6b",
+      "model": "qwen3-embedding:0.6b",
+      "modified_at": "2026-12-09T20:53:52.7207868-05:00",
+      "size": 639150858,
+      "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+      "details": {
+        "parent_model": "/Users/ollama/.ollama/models/blobs/sha256-06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "595.78M",
+        "quantization_level": "Q8_0",
+        "context_length": 32768,
+        "embedding_length": 1024,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "tools",
+        "thinking",
+        "embedding"
+      ]
+    },
+    {
+      "name": "qwen3:4b",
+      "model": "qwen3:4b",
+      "modified_at": "2026-12-09T20:28:20.9529733-05:00",
+      "size": 2497293931,
+      "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ]
+    }
+  ],
+  "mode": "referencias",
+  "options": {
+    "num_ctx": 4096,
+    "num_predict": 384,
+    "temperature": 0,
+    "seed": 42
+  },
+  "think": false,
+  "top_k": 2,
+  "ollama": {
+    "version": "0.40.21"
+  },
+  "python": "3.12.16",
+  "pypdf": "6.21.4",
+  "sqlite": "3.53.1",
+  "windows": "Windows-11-10.0.26300-SP0",
+  "cases_sha256": "34aba7fd3d4a4739bf51fab7c17942b9582512e833c116e8da395bd78b66c8fd",
+  "initial_models": [
+    {
+      "name": "qwen3:4b",
+      "size_vram": 3180247121,
+      "size": 3180247121,
+      "context_length": 4096
+    },
+    {
+      "name": "qwen3-embedding:0.6b",
+      "size_vram": 1212080455,
+      "size": 1212080455,
+      "context_length": 4096
+    }
+  ],
+  "documents": {
+    "A": {
+      "extract_ms": 6.606,
+      "pages": 3,
+      "sha256": "d3c108ced88f00a1afe51be6dd2e05e04484850e0010344171ee60b980f839d2"
+    },
+    "B": {
+      "extract_ms": 4.643,
+      "pages": 3,
+      "sha256": "77ea75714d0ad157e8d24ef70fd8f8652981674525e4e723798f7def0469d635"
+    }
+  },
+  "runs": [
+    {
+      "case": "directa",
+      "round": 1,
+      "start_unix_s": 1796869796.5354526,
+      "end_unix_s": 1796869798.2025838,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.700314870975221
+        },
+        {
+          "id": "A-3",
+          "score": 0.4255377977617985
+        },
+        {
+          "id": "A-2",
+          "score": 0.37134735307824385
+        }
+      ],
+      "sent": [
+        "A-1",
+        "A-3"
+      ],
+      "answer": {
+        "referencias": [
+          "L3"
+        ],
+        "estado": "conflicto",
+        "respuesta": "La recepción de solicitudes se realiza en la mesa Mirlo.",
+        "citas": [
+          {
+            "id": "A-1",
+            "texto": "La recepción de solicitudes se realiza en la mesa Mirlo."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 57.152,
+        "search": 0.428,
+        "generation": 1609.26,
+        "total": 1666.945
+      },
+      "embed_ollama": {
+        "total_duration": 33819900,
+        "load_duration": 4508700,
+        "prompt_eval_count": 28
+      },
+      "chat_ollama": {
+        "total_duration": 1595388300,
+        "load_duration": 6079200,
+        "prompt_eval_duration": 536404000,
+        "eval_duration": 1026807000,
+        "prompt_eval_count": 352,
+        "eval_count": 45,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "parafrasis",
+      "round": 1,
+      "start_unix_s": 1796869798.2036395,
+      "end_unix_s": 1796869800.0633209,
+      "ranked": [
+        {
+          "id": "A-3",
+          "score": 0.6308128431696005
+        },
+        {
+          "id": "B-1",
+          "score": 0.5752995501626905
+        },
+        {
+          "id": "A-1",
+          "score": 0.5640134004772955
+        },
+        {
+          "id": "B-3",
+          "score": 0.45407797464813426
+        },
+        {
+          "id": "A-2",
+          "score": 0.42803577225872125
+        },
+        {
+          "id": "B-2",
+          "score": 0.41342444848377236
+        }
+      ],
+      "sent": [
+        "A-3",
+        "B-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L3",
+          "L4"
+        ],
+        "estado": "conflicto",
+        "respuesta": "Las carpetas se almacenan en el armario Fresno (L3) y se anota la fecha de archivo en el registro (L4).",
+        "citas": [
+          {
+            "id": "A-3",
+            "texto": "Los expedientes cerrados se guardan en el armario Fresno."
+          },
+          {
+            "id": "A-3",
+            "texto": "La persona responsable anota la fecha de archivo en el registro."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 41.973,
+        "search": 1.095,
+        "generation": 1816.233,
+        "total": 1859.434
+      },
+      "embed_ollama": {
+        "total_duration": 40225400,
+        "load_duration": 6404900,
+        "prompt_eval_count": 37
+      },
+      "chat_ollama": {
+        "total_duration": 1814756500,
+        "load_duration": 11526300,
+        "prompt_eval_duration": 389986000,
+        "eval_duration": 1385121000,
+        "prompt_eval_count": 361,
+        "eval_count": 68,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_A",
+      "round": 1,
+      "start_unix_s": 1796869800.0644572,
+      "end_unix_s": 1796869801.7427523,
+      "ranked": [
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "A-2",
+        "A-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L3",
+          "L4"
+        ],
+        "estado": "conflicto",
+        "respuesta": "El plazo ordinario de entrega es de 17 días hábiles, comenzando el día posterior al registro.",
+        "citas": [
+          {
+            "id": "A-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles."
+          },
+          {
+            "id": "A-2",
+            "texto": "El cómputo comienza el día posterior al registro."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 39.672,
+        "search": 0.596,
+        "generation": 1638.021,
+        "total": 1678.41
+      },
+      "embed_ollama": {
+        "total_duration": 38089900,
+        "load_duration": 7491200,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1634667000,
+        "load_duration": 8354800,
+        "prompt_eval_duration": 389512000,
+        "eval_duration": 1204078000,
+        "prompt_eval_count": 360,
+        "eval_count": 61,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_B",
+      "round": 1,
+      "start_unix_s": 1796869801.7438252,
+      "end_unix_s": 1796869803.0824895,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L3"
+        ],
+        "estado": "conflicto",
+        "respuesta": "ZAFIRO-482",
+        "citas": [
+          {
+            "id": "B-3",
+            "texto": "La clave de devolución es ZAFIRO-482."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 32.369,
+        "search": 0.474,
+        "generation": 1305.69,
+        "total": 1338.63
+      },
+      "embed_ollama": {
+        "total_duration": 30749500,
+        "load_duration": 4245400,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1287932700,
+        "load_duration": 4771100,
+        "prompt_eval_duration": 369089000,
+        "eval_duration": 880976000,
+        "prompt_eval_count": 353,
+        "eval_count": 39,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_AB",
+      "round": 1,
+      "start_unix_s": 1796869803.0835483,
+      "end_unix_s": 1796869804.3018804,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L3",
+          "L4"
+        ],
+        "estado": "conflicto",
+        "respuesta": "La clave de devolución es ZAFIRO-482.",
+        "citas": [
+          {
+            "id": "B-3",
+            "texto": "La clave de devolución es ZAFIRO-482."
+          },
+          {
+            "id": "B-3",
+            "texto": "La clave debe figurar junto a la fecha de recepción del material."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 46.276,
+        "search": 0.62,
+        "generation": 1171.312,
+        "total": 1218.295
+      },
+      "embed_ollama": {
+        "total_duration": 30570100,
+        "load_duration": 4610000,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1168914500,
+        "load_duration": 4543800,
+        "prompt_eval_duration": 40800000,
+        "eval_duration": 1120569000,
+        "prompt_eval_count": 353,
+        "eval_count": 50,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "conflicto",
+      "round": 1,
+      "start_unix_s": 1796869804.3029075,
+      "end_unix_s": 1796869806.5661879,
+      "ranked": [
+        {
+          "id": "B-2",
+          "score": 0.8629681265171913
+        },
+        {
+          "id": "A-2",
+          "score": 0.8612350323659553
+        },
+        {
+          "id": "A-1",
+          "score": 0.6569860834322532
+        },
+        {
+          "id": "B-1",
+          "score": 0.6146576391361521
+        },
+        {
+          "id": "B-3",
+          "score": 0.581435470034279
+        },
+        {
+          "id": "A-3",
+          "score": 0.5249788539700393
+        }
+      ],
+      "sent": [
+        "B-2",
+        "A-2"
+      ],
+      "answer": {
+        "referencias": [
+          "L3",
+          "L9"
+        ],
+        "estado": "insuficiente",
+        "respuesta": "El plazo ordinario de entrega del ciclo Níspero es de 23 días hábiles según la Circular B y de 17 días hábiles según la Circular A. Hay un conflicto en las circulares seleccionadas.",
+        "citas": [
+          {
+            "id": "B-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles."
+          },
+          {
+            "id": "A-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles."
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 40.365,
+        "search": 0.561,
+        "generation": 2222.487,
+        "total": 2263.489
+      },
+      "embed_ollama": {
+        "total_duration": 38670100,
+        "load_duration": 6312500,
+        "prompt_eval_count": 41
+      },
+      "chat_ollama": {
+        "total_duration": 2221493700,
+        "load_duration": 5185000,
+        "prompt_eval_duration": 449863000,
+        "eval_duration": 1734404000,
+        "prompt_eval_count": 386,
+        "eval_count": 89,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "ausente",
+      "round": 1,
+      "start_unix_s": 1796869806.5848436,
+      "end_unix_s": 1796869809.1284087,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.4507518229314043
+        },
+        {
+          "id": "B-1",
+          "score": 0.41115458993276743
+        },
+        {
+          "id": "B-3",
+          "score": 0.39378142933587384
+        },
+        {
+          "id": "B-2",
+          "score": 0.39097788516454396
+        },
+        {
+          "id": "A-2",
+          "score": 0.3808932242308762
+        },
+        {
+          "id": "A-3",
+          "score": 0.3427657788933104
+        }
+      ],
+      "sent": [
+        "A-1",
+        "B-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L8",
+          "L9",
+          "L10",
+          "L11",
+          "L12"
+        ],
+        "estado": "insuficiente",
+        "respuesta": "No se proporciona información sobre el importe exacto de la tasa de inscripción en las fuentes dadas.",
+        "citas": [
+          {
+            "id": "A-1",
+            "texto": "Circular A   /   Ciclo Níspero"
+          },
+          {
+            "id": "A-1",
+            "texto": "Registro de solicitudes"
+          },
+          {
+            "id": "A-1",
+            "texto": "La recepción de solicitudes se realiza en la mesa Mirlo."
+          },
+          {
+            "id": "A-1",
+            "texto": "La confirmación de registro se entrega en un sobre verde."
+          },
+          {
+            "id": "A-1",
+            "texto": "Documento sintético para pruebas de consulta"
+          },
+          {
+            "id": "A-1",
+            "texto": "Folio 41"
+          },
+          {
+            "id": "B-1",
+            "texto": "Circular B   /   Ciclo Níspero"
+          },
+          {
+            "id": "B-1",
+            "texto": "Recogida de material"
+          },
+          {
+            "id": "B-1",
+            "texto": "Para retirar el material se presenta el comprobante de registro."
+          },
+          {
+            "id": "B-1",
+            "texto": "El punto de recogida es la sala Junco."
+          },
+          {
+            "id": "B-1",
+            "texto": "Documento sintético para pruebas de consulta"
+          },
+          {
+            "id": "B-1",
+            "texto": "Folio 41"
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 36.311,
+        "search": 0.559,
+        "generation": 2506.636,
+        "total": 2543.584
+      },
+      "embed_ollama": {
+        "total_duration": 34588600,
+        "load_duration": 4741200,
+        "prompt_eval_count": 35
+      },
+      "chat_ollama": {
+        "total_duration": 2505656100,
+        "load_duration": 6261900,
+        "prompt_eval_duration": 379448000,
+        "eval_duration": 2081837000,
+        "prompt_eval_count": 356,
+        "eval_count": 115,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "directa",
+      "round": 2,
+      "start_unix_s": 1796869809.1525488,
+      "end_unix_s": 1796869810.4186525,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.700314870975221
+        },
+        {
+          "id": "A-3",
+          "score": 0.4255377977617985
+        },
+        {
+          "id": "A-2",
+          "score": 0.37134735307824385
+        }
+      ],
+      "sent": [
+        "A-1",
+        "A-3"
+      ],
+      "answer": {
+        "referencias": [
+          "L3"
+        ],
+        "estado": "conflicto",
+        "respuesta": "La recepción de solicitudes se realiza en la mesa Mirlo.",
+        "citas": [
+          {
+            "id": "A-1",
+            "texto": "La recepción de solicitudes se realiza en la mesa Mirlo."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 32.056,
+        "search": 0.353,
+        "generation": 1233.836,
+        "total": 1266.327
+      },
+      "embed_ollama": {
+        "total_duration": 30539800,
+        "load_duration": 4348300,
+        "prompt_eval_count": 28
+      },
+      "chat_ollama": {
+        "total_duration": 1232770200,
+        "load_duration": 5497400,
+        "prompt_eval_duration": 42201000,
+        "eval_duration": 1122722000,
+        "prompt_eval_count": 352,
+        "eval_count": 45,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "parafrasis",
+      "round": 2,
+      "start_unix_s": 1796869810.4197059,
+      "end_unix_s": 1796869811.9680643,
+      "ranked": [
+        {
+          "id": "A-3",
+          "score": 0.6308128431696005
+        },
+        {
+          "id": "B-1",
+          "score": 0.5752995501626905
+        },
+        {
+          "id": "A-1",
+          "score": 0.5640134004772955
+        },
+        {
+          "id": "B-3",
+          "score": 0.45407797464813426
+        },
+        {
+          "id": "A-2",
+          "score": 0.42803577225872125
+        },
+        {
+          "id": "B-2",
+          "score": 0.41342444848377236
+        }
+      ],
+      "sent": [
+        "A-3",
+        "B-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L3",
+          "L4"
+        ],
+        "estado": "conflicto",
+        "respuesta": "Las carpetas se almacenan en el armario Fresno (L3) y se anota la fecha de archivo en el registro (L4).",
+        "citas": [
+          {
+            "id": "A-3",
+            "texto": "Los expedientes cerrados se guardan en el armario Fresno."
+          },
+          {
+            "id": "A-3",
+            "texto": "La persona responsable anota la fecha de archivo en el registro."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 39.503,
+        "search": 0.968,
+        "generation": 1507.606,
+        "total": 1548.195
+      },
+      "embed_ollama": {
+        "total_duration": 38198800,
+        "load_duration": 4731500,
+        "prompt_eval_count": 37
+      },
+      "chat_ollama": {
+        "total_duration": 1505964600,
+        "load_duration": 4750800,
+        "prompt_eval_duration": 42946000,
+        "eval_duration": 1406256000,
+        "prompt_eval_count": 361,
+        "eval_count": 68,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_A",
+      "round": 2,
+      "start_unix_s": 1796869811.9913106,
+      "end_unix_s": 1796869813.2996278,
+      "ranked": [
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "A-2",
+        "A-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L3",
+          "L4"
+        ],
+        "estado": "conflicto",
+        "respuesta": "El plazo ordinario de entrega es de 17 días hábiles, comenzando el día posterior al registro.",
+        "citas": [
+          {
+            "id": "A-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles."
+          },
+          {
+            "id": "A-2",
+            "texto": "El cómputo comienza el día posterior al registro."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 32.307,
+        "search": 0.444,
+        "generation": 1275.535,
+        "total": 1308.37
+      },
+      "embed_ollama": {
+        "total_duration": 30732900,
+        "load_duration": 4870400,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1274422600,
+        "load_duration": 4636600,
+        "prompt_eval_duration": 39794000,
+        "eval_duration": 1178260000,
+        "prompt_eval_count": 360,
+        "eval_count": 61,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_B",
+      "round": 2,
+      "start_unix_s": 1796869813.300679,
+      "end_unix_s": 1796869814.4713275,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L3",
+          "L4"
+        ],
+        "estado": "conflicto",
+        "respuesta": "La clave de devolución es ZAFIRO-482.",
+        "citas": [
+          {
+            "id": "B-3",
+            "texto": "La clave de devolución es ZAFIRO-482."
+          },
+          {
+            "id": "B-3",
+            "texto": "La clave debe figurar junto a la fecha de recepción del material."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 42.165,
+        "search": 0.377,
+        "generation": 1128.143,
+        "total": 1170.793
+      },
+      "embed_ollama": {
+        "total_duration": 31261500,
+        "load_duration": 4143000,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1126893800,
+        "load_duration": 4695800,
+        "prompt_eval_duration": 38080000,
+        "eval_duration": 1035888999,
+        "prompt_eval_count": 353,
+        "eval_count": 50,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_AB",
+      "round": 2,
+      "start_unix_s": 1796869814.472372,
+      "end_unix_s": 1796869815.6210592,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L3",
+          "L4"
+        ],
+        "estado": "conflicto",
+        "respuesta": "La clave de devolución es ZAFIRO-482.",
+        "citas": [
+          {
+            "id": "B-3",
+            "texto": "La clave de devolución es ZAFIRO-482."
+          },
+          {
+            "id": "B-3",
+            "texto": "La clave debe figurar junto a la fecha de recepción del material."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 31.513,
+        "search": 0.588,
+        "generation": 1116.706,
+        "total": 1148.882
+      },
+      "embed_ollama": {
+        "total_duration": 30789000,
+        "load_duration": 4240500,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1093266300,
+        "load_duration": 4874900,
+        "prompt_eval_duration": 35719000,
+        "eval_duration": 1048464000,
+        "prompt_eval_count": 353,
+        "eval_count": 50,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "conflicto",
+      "round": 2,
+      "start_unix_s": 1796869815.6443167,
+      "end_unix_s": 1796869817.4256864,
+      "ranked": [
+        {
+          "id": "B-2",
+          "score": 0.8629681265171913
+        },
+        {
+          "id": "A-2",
+          "score": 0.8612350323659553
+        },
+        {
+          "id": "A-1",
+          "score": 0.6569860834322532
+        },
+        {
+          "id": "B-1",
+          "score": 0.6146576391361521
+        },
+        {
+          "id": "B-3",
+          "score": 0.581435470034279
+        },
+        {
+          "id": "A-3",
+          "score": 0.5249788539700393
+        }
+      ],
+      "sent": [
+        "B-2",
+        "A-2"
+      ],
+      "answer": {
+        "referencias": [
+          "L3",
+          "L9"
+        ],
+        "estado": "insuficiente",
+        "respuesta": "El plazo ordinario de entrega del ciclo Níspero es de 23 días hábiles según la Circular B y de 17 días hábiles según la Circular A. Hay un conflicto en las circulares seleccionadas.",
+        "citas": [
+          {
+            "id": "B-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles."
+          },
+          {
+            "id": "A-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles."
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 38.054,
+        "search": 0.576,
+        "generation": 1742.746,
+        "total": 1781.446
+      },
+      "embed_ollama": {
+        "total_duration": 36445200,
+        "load_duration": 4076000,
+        "prompt_eval_count": 41
+      },
+      "chat_ollama": {
+        "total_duration": 1741739000,
+        "load_duration": 4153600,
+        "prompt_eval_duration": 37324000,
+        "eval_duration": 1649610000,
+        "prompt_eval_count": 386,
+        "eval_count": 89,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "ausente",
+      "round": 2,
+      "start_unix_s": 1796869817.4262114,
+      "end_unix_s": 1796869819.5954728,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.4507518229314043
+        },
+        {
+          "id": "B-1",
+          "score": 0.41115458993276743
+        },
+        {
+          "id": "B-3",
+          "score": 0.39378142933587384
+        },
+        {
+          "id": "B-2",
+          "score": 0.39097788516454396
+        },
+        {
+          "id": "A-2",
+          "score": 0.3808932242308762
+        },
+        {
+          "id": "A-3",
+          "score": 0.3427657788933104
+        }
+      ],
+      "sent": [
+        "A-1",
+        "B-1"
+      ],
+      "answer": {
+        "referencias": [
+          "L1",
+          "L2",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L8",
+          "L9",
+          "L10",
+          "L11",
+          "L12"
+        ],
+        "estado": "insuficiente",
+        "respuesta": "No se proporciona información sobre el importe exacto de la tasa de inscripción en las fuentes dadas.",
+        "citas": [
+          {
+            "id": "A-1",
+            "texto": "Circular A   /   Ciclo Níspero"
+          },
+          {
+            "id": "A-1",
+            "texto": "Registro de solicitudes"
+          },
+          {
+            "id": "A-1",
+            "texto": "La recepción de solicitudes se realiza en la mesa Mirlo."
+          },
+          {
+            "id": "A-1",
+            "texto": "La confirmación de registro se entrega en un sobre verde."
+          },
+          {
+            "id": "A-1",
+            "texto": "Documento sintético para pruebas de consulta"
+          },
+          {
+            "id": "A-1",
+            "texto": "Folio 41"
+          },
+          {
+            "id": "B-1",
+            "texto": "Circular B   /   Ciclo Níspero"
+          },
+          {
+            "id": "B-1",
+            "texto": "Recogida de material"
+          },
+          {
+            "id": "B-1",
+            "texto": "Para retirar el material se presenta el comprobante de registro."
+          },
+          {
+            "id": "B-1",
+            "texto": "El punto de recogida es la sala Junco."
+          },
+          {
+            "id": "B-1",
+            "texto": "Documento sintético para pruebas de consulta"
+          },
+          {
+            "id": "B-1",
+            "texto": "Folio 41"
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 35.207,
+        "search": 0.67,
+        "generation": 2133.068,
+        "total": 2169.03
+      },
+      "embed_ollama": {
+        "total_duration": 34021500,
+        "load_duration": 4202700,
+        "prompt_eval_count": 35
+      },
+      "chat_ollama": {
+        "total_duration": 2132091200,
+        "load_duration": 5043100,
+        "prompt_eval_duration": 36107000,
+        "eval_duration": 2038446000,
+        "prompt_eval_count": 356,
+        "eval_count": 115,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    }
+  ],
+  "start_unix_s": 1796869795.7878764,
+  "index_embed_ms": 259.357,
+  "index_ollama": {
+    "total_duration": 232321500,
+    "load_duration": 4653600,
+    "prompt_eval_count": 380
+  },
+  "dimension": 1024,
+  "after_index_models": [
+    {
+      "name": "qwen3-embedding:0.6b",
+      "size_vram": 1212080455,
+      "size": 1212080455,
+      "context_length": 4096
+    },
+    {
+      "name": "qwen3:4b",
+      "size_vram": 3180247121,
+      "size": 3180247121,
+      "context_length": 4096
+    }
+  ],
+  "index_bytes": 36864,
+  "persist_ms": 474.322,
+  "passages": {
+    "A-1": "Circular A   /   Ciclo Níspero\nRegistro de solicitudes\nLa recepción de solicitudes se realiza en la mesa Mirlo.\nLa confirmación de registro se entrega en un sobre verde.\nDocumento sintético para pruebas de consulta\nFolio 41",
+    "A-2": "Circular A   /   Ciclo Níspero\nPlazo de entrega\nEn el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles.\nEl cómputo comienza el día posterior al registro.\nDocumento sintético para pruebas de consulta\nFolio 42",
+    "A-3": "Circular A   /   Ciclo Níspero\nCustodia de expedientes\nLos expedientes cerrados se guardan en el armario Fresno.\nLa persona responsable anota la fecha de archivo en el registro.\nDocumento sintético para pruebas de consulta\nFolio 43",
+    "B-1": "Circular B   /   Ciclo Níspero\nRecogida de material\nPara retirar el material se presenta el comprobante de registro.\nEl punto de recogida es la sala Junco.\nDocumento sintético para pruebas de consulta\nFolio 41",
+    "B-2": "Circular B   /   Ciclo Níspero\nPlazo de entrega\nEn el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles.\nEl cómputo comienza el día posterior al registro.\nDocumento sintético para pruebas de consulta\nFolio 42",
+    "B-3": "Circular B   /   Ciclo Níspero\nIdentificación de devoluciones\nLa clave de devolución es ZAFIRO-482.\nLa clave debe figurar junto a la fecha de recepción del material.\nDocumento sintético para pruebas de consulta\nFolio 43"
+  },
+  "end_unix_s": 1796869819.5965137
+}

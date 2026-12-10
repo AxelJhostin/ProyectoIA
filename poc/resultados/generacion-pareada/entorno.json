@@ -1,0 +1,59 @@
+{
+  "model": {
+    "name": "qwen3:8b",
+    "model": "qwen3:8b",
+    "modified_at": "2026-12-09T20:41:14.7371342-05:00",
+    "size": 5225388164,
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "8.2B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 40960,
+      "embedding_length": 4096,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ]
+  },
+  "ollama": {
+    "version": "0.40.21"
+  },
+  "options": {
+    "num_ctx": 4096,
+    "num_predict": 384,
+    "temperature": 0,
+    "seed": 42
+  },
+  "think": false,
+  "cases_hash": "9627283e7f3f5cfc0905e6669b26f402d106dce3ed7837caaa7c4fcb53fb5165",
+  "script_hash": "ee5a0e74082645eeb47f16c701e96f9afcc2850d0e4e521ea6285075455a7ac6",
+  "pasajes": {
+    "C-1": "Circular C. Depósito Bruma. Turno de agosto.\nEn agosto, el depósito Bruma abre a las 07:30 los sábados.\nLos domingos permanece cerrado.",
+    "D-1": "Circular D. Depósito Bruma. Turno de agosto.\nDurante agosto la apertura sabatina del depósito Bruma es a las 09:00.\nDe lunes a viernes se recibe mercancía.",
+    "C-2": "Circular C. Taller de cerámica.\nPara el taller Sierra de junio se permiten doce asistentes por mesa.\nPara septiembre se prevé actualizar la lista.",
+    "D-2": "Circular D. Taller de cerámica.\nEl cupo por mesa del taller Sierra de junio es de ocho asistentes.\nLa inscripción se tramita por correo.",
+    "C-3": "Circular C. Retiro de lotes.\nEl lote Ámbar se retira en la puerta Oeste durante el turno de mañana.\nDurante el turno de tarde se usa la puerta Norte.",
+    "D-3": "Circular D. Retiro de lotes.\nLa salida asignada al lote Ámbar por la mañana es la puerta Sur.\nEn el turno de tarde, la salida asignada es la puerta Norte.",
+    "A-1": "Circular A   /   Ciclo Níspero\nRegistro de solicitudes\nLa recepción de solicitudes se realiza en la mesa Mirlo.\nLa confirmación de registro se entrega en un sobre verde.\nDocumento sintético para pruebas de consulta\nFolio 41",
+    "A-2": "Circular A   /   Ciclo Níspero\nPlazo de entrega\nEn el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles.\nEl cómputo comienza el día posterior al registro.\nDocumento sintético para pruebas de consulta\nFolio 42",
+    "A-3": "Circular A   /   Ciclo Níspero\nCustodia de expedientes\nLos expedientes cerrados se guardan en el armario Fresno.\nLa persona responsable anota la fecha de archivo en el registro.\nDocumento sintético para pruebas de consulta\nFolio 43",
+    "B-1": "Circular B   /   Ciclo Níspero\nRecogida de material\nPara retirar el material se presenta el comprobante de registro.\nEl punto de recogida es la sala Junco.\nDocumento sintético para pruebas de consulta\nFolio 41",
+    "B-2": "Circular B   /   Ciclo Níspero\nPlazo de entrega\nEn el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles.\nEl cómputo comienza el día posterior al registro.\nDocumento sintético para pruebas de consulta\nFolio 42",
+    "B-3": "Circular B   /   Ciclo Níspero\nIdentificación de devoluciones\nLa clave de devolución es ZAFIRO-482.\nLa clave debe figurar junto a la fecha de recepción del material.\nDocumento sintético para pruebas de consulta\nFolio 43"
+  },
+  "casos_por_grupo": {
+    "parafrasis": 4,
+    "conflicto": 4,
+    "abstencion": 5,
+    "control": 2
+  }
+}

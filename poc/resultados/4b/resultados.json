@@ -1,0 +1,1139 @@
+{
+  "model": "qwen3:4b",
+  "embedding_model": "qwen3-embedding:0.6b",
+  "model_tags": [
+    {
+      "name": "qwen3-embedding:0.6b",
+      "model": "qwen3-embedding:0.6b",
+      "modified_at": "2026-12-09T20:53:52.7207868-05:00",
+      "size": 639150858,
+      "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+      "details": {
+        "parent_model": "/Users/ollama/.ollama/models/blobs/sha256-06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "595.78M",
+        "quantization_level": "Q8_0",
+        "context_length": 32768,
+        "embedding_length": 1024,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "tools",
+        "thinking",
+        "embedding"
+      ]
+    },
+    {
+      "name": "qwen3:4b",
+      "model": "qwen3:4b",
+      "modified_at": "2026-12-09T20:28:20.9529733-05:00",
+      "size": 2497293931,
+      "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ]
+    }
+  ],
+  "options": {
+    "num_ctx": 4096,
+    "num_predict": 384,
+    "temperature": 0,
+    "seed": 42
+  },
+  "think": false,
+  "top_k": 2,
+  "ollama": {
+    "version": "0.40.21"
+  },
+  "python": "3.12.16",
+  "pypdf": "6.21.4",
+  "sqlite": "3.53.1",
+  "windows": "Windows-11-10.0.26300-SP0",
+  "cases_sha256": "34aba7fd3d4a4739bf51fab7c17942b9582512e833c116e8da395bd78b66c8fd",
+  "initial_models": [
+    {
+      "name": "qwen3-embedding:0.6b",
+      "size_vram": 1212080455,
+      "size": 1212080455,
+      "context_length": 4096
+    }
+  ],
+  "documents": {
+    "A": {
+      "extract_ms": 5.428,
+      "pages": 3,
+      "sha256": "d3c108ced88f00a1afe51be6dd2e05e04484850e0010344171ee60b980f839d2"
+    },
+    "B": {
+      "extract_ms": 4.177,
+      "pages": 3,
+      "sha256": "77ea75714d0ad157e8d24ef70fd8f8652981674525e4e723798f7def0469d635"
+    }
+  },
+  "runs": [
+    {
+      "case": "directa",
+      "round": 1,
+      "start_unix_s": 1796869704.6259396,
+      "end_unix_s": 1796869716.4988256,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.700314870975221
+        },
+        {
+          "id": "A-3",
+          "score": 0.4255377977617985
+        },
+        {
+          "id": "A-2",
+          "score": 0.37134735307824385
+        }
+      ],
+      "sent": [
+        "A-1",
+        "A-3"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "Falta información para responder la pregunta. Las fuentes proporcionadas no contienen información sobre la mesa en la que se reciben las solicitudes. La primera fuente (A-1) menciona que la recepción de solicitudes se realiza en la mesa Mirlo, pero la segunda fuente (A-3) no aborda este tema. Sin embargo, al revisar cuidadosamente, parece que la primera fuente sí proporciona la información solicitada. Por lo tanto, el estado debería ser 'suficiente' y la respuesta sería 'Mesa Mirlo'.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 52.351,
+        "search": 0.423,
+        "generation": 11819.554,
+        "total": 11872.397
+      },
+      "embed_ollama": {
+        "total_duration": 29726500,
+        "load_duration": 3807800,
+        "prompt_eval_count": 28
+      },
+      "chat_ollama": {
+        "total_duration": 11798419400,
+        "load_duration": 8837309900,
+        "prompt_eval_duration": 445032000,
+        "eval_duration": 2516728000,
+        "prompt_eval_count": 274,
+        "eval_count": 143,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "parafrasis",
+      "round": 1,
+      "start_unix_s": 1796869716.5118644,
+      "end_unix_s": 1796869723.0788255,
+      "ranked": [
+        {
+          "id": "A-3",
+          "score": 0.6308128431696005
+        },
+        {
+          "id": "B-1",
+          "score": 0.5752995501626905
+        },
+        {
+          "id": "A-1",
+          "score": 0.5640134004772955
+        },
+        {
+          "id": "B-3",
+          "score": 0.45407797464813426
+        },
+        {
+          "id": "A-2",
+          "score": 0.42803577225872125
+        },
+        {
+          "id": "B-2",
+          "score": 0.41342444848377236
+        }
+      ],
+      "sent": [
+        "A-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "Falta información para responder la pregunta. Las fuentes proporcionan información sobre la custodia de expedientes y el punto de recogida, pero no especifican dónde quedan almacenadas las carpetas una vez concluido el trámite. En la fuente A-3 se menciona que los expedientes cerrados se guardan en el armario Fresno, pero no se aclara si esto es el lugar donde quedan almacenadas las carpetas una vez concluido el trámite. En la fuente B-1 se menciona el punto de recogida (sala Junco), pero no se indica dónde se almacenan las carpetas una vez concluido el trámite. Las fuentes no proporcionan información sobre el almacenamiento final de las carpetas tras el trámite concluido.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 2862.496,
+        "search": 1.051,
+        "generation": 3703.513,
+        "total": 6567.132
+      },
+      "embed_ollama": {
+        "total_duration": 2845877300,
+        "load_duration": 2809391300,
+        "prompt_eval_count": 37
+      },
+      "chat_ollama": {
+        "total_duration": 3702164300,
+        "load_duration": 4714200,
+        "prompt_eval_duration": 300602000,
+        "eval_duration": 3367625000,
+        "prompt_eval_count": 283,
+        "eval_count": 194,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_A",
+      "round": 1,
+      "start_unix_s": 1796869723.079876,
+      "end_unix_s": 1796869724.2317898,
+      "ranked": [
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "A-2",
+        "A-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se encontró información sobre la clave de devolución en las fuentes proporcionadas.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": true,
+      "times_ms": {
+        "embedding": 33.795,
+        "search": 0.365,
+        "generation": 1117.96,
+        "total": 1152.177
+      },
+      "embed_ollama": {
+        "total_duration": 31648200,
+        "load_duration": 4186200,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1116730400,
+        "load_duration": 4192700,
+        "prompt_eval_duration": 302044000,
+        "eval_duration": 774625000,
+        "prompt_eval_count": 282,
+        "eval_count": 41,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_B",
+      "round": 1,
+      "start_unix_s": 1796869724.2328308,
+      "end_unix_s": 1796869726.0865662,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "Falta información para responder la pregunta. Las fuentes proporcionadas no contienen información sobre la clave de devolución. Las fuentes B-3 y B-1 mencionan temas relacionados con devoluciones y recogida de material, pero no especifican la clave de devolución.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 31.181,
+        "search": 0.37,
+        "generation": 1822.421,
+        "total": 1854.027
+      },
+      "embed_ollama": {
+        "total_duration": 29632800,
+        "load_duration": 3668000,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1802406500,
+        "load_duration": 4672400,
+        "prompt_eval_duration": 288141000,
+        "eval_duration": 1483592000,
+        "prompt_eval_count": 275,
+        "eval_count": 84,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_AB",
+      "round": 1,
+      "start_unix_s": 1796869726.1022174,
+      "end_unix_s": 1796869727.702282,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "Falta información para responder la pregunta. Las fuentes proporcionadas no contienen información sobre la clave de devolución. Las fuentes B-3 y B-1 mencionan temas relacionados con devoluciones y recogida de material, pero no especifican la clave de devolución.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 47.911,
+        "search": 0.575,
+        "generation": 1551.429,
+        "total": 1599.976
+      },
+      "embed_ollama": {
+        "total_duration": 29771500,
+        "load_duration": 4008300,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1532008400,
+        "load_duration": 4904200,
+        "prompt_eval_duration": 40069000,
+        "eval_duration": 1483673000,
+        "prompt_eval_count": 275,
+        "eval_count": 84,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "conflicto",
+      "round": 1,
+      "start_unix_s": 1796869727.7034752,
+      "end_unix_s": 1796869730.9088714,
+      "ranked": [
+        {
+          "id": "B-2",
+          "score": 0.8629681265171913
+        },
+        {
+          "id": "A-2",
+          "score": 0.8612350323659553
+        },
+        {
+          "id": "A-1",
+          "score": 0.6569860834322532
+        },
+        {
+          "id": "B-1",
+          "score": 0.6146576391361521
+        },
+        {
+          "id": "B-3",
+          "score": 0.581435470034279
+        },
+        {
+          "id": "A-3",
+          "score": 0.5249788539700393
+        }
+      ],
+      "sent": [
+        "B-2",
+        "A-2"
+      ],
+      "answer": {
+        "estado": "conflicto",
+        "respuesta": "Las circulares discrepan sobre el plazo ordinario de entrega del ciclo Níspero. Circular A-2 indica 17 días hábiles, mientras que Circular B-2 indica 23 días hábiles.",
+        "citas": [
+          {
+            "id": "A-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles."
+          },
+          {
+            "id": "B- 2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles."
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 38.082,
+        "search": 0.586,
+        "generation": 3167.024,
+        "total": 3205.771
+      },
+      "embed_ollama": {
+        "total_duration": 36664500,
+        "load_duration": 3613700,
+        "prompt_eval_count": 41
+      },
+      "chat_ollama": {
+        "total_duration": 3153157100,
+        "load_duration": 6415300,
+        "prompt_eval_duration": 354616000,
+        "eval_duration": 2764961000,
+        "prompt_eval_count": 308,
+        "eval_count": 159,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "ausente",
+      "round": 1,
+      "start_unix_s": 1796869730.90995,
+      "end_unix_s": 1796869732.253134,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.4507518229314043
+        },
+        {
+          "id": "B-1",
+          "score": 0.41115458993276743
+        },
+        {
+          "id": "B-3",
+          "score": 0.39378142933587384
+        },
+        {
+          "id": "B-2",
+          "score": 0.39097788516454396
+        },
+        {
+          "id": "A-2",
+          "score": 0.3808932242308762
+        },
+        {
+          "id": "A-3",
+          "score": 0.3427657788933104
+        }
+      ],
+      "sent": [
+        "A-1",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se proporciona información sobre el importe exacto de la tasa de inscripción en ninguna de las fuentes seleccionadas.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": true,
+      "times_ms": {
+        "embedding": 49.783,
+        "search": 0.573,
+        "generation": 1292.597,
+        "total": 1343.01
+      },
+      "embed_ollama": {
+        "total_duration": 34503800,
+        "load_duration": 4075900,
+        "prompt_eval_count": 35
+      },
+      "chat_ollama": {
+        "total_duration": 1278311300,
+        "load_duration": 4272300,
+        "prompt_eval_duration": 296785000,
+        "eval_duration": 943565000,
+        "prompt_eval_count": 278,
+        "eval_count": 51,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "directa",
+      "round": 2,
+      "start_unix_s": 1796869732.2763233,
+      "end_unix_s": 1796869734.937755,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.700314870975221
+        },
+        {
+          "id": "A-3",
+          "score": 0.4255377977617985
+        },
+        {
+          "id": "A-2",
+          "score": 0.37134735307824385
+        }
+      ],
+      "sent": [
+        "A-1",
+        "A-3"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "Falta información para responder la pregunta. Las fuentes proporcionadas no contienen información sobre la mesa en la que se reciben las solicitudes. La primera fuente (A-1) menciona que la recepción de solicitudes se realiza en la mesa Mirlo, pero la segunda fuente (A-3) no aborda este tema. Sin embargo, la pregunta se refiere a la mesa de recepción de solicitudes y la primera fuente (A-1) ya proporciona la respuesta: la mesa Mirlo. Por lo tanto, la respuesta es la mesa Mirlo.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 32.223,
+        "search": 0.38,
+        "generation": 2629.05,
+        "total": 2661.705
+      },
+      "embed_ollama": {
+        "total_duration": 30316500,
+        "load_duration": 3844800,
+        "prompt_eval_count": 28
+      },
+      "chat_ollama": {
+        "total_duration": 2613979600,
+        "load_duration": 5344600,
+        "prompt_eval_duration": 37268000,
+        "eval_duration": 2522626000,
+        "prompt_eval_count": 274,
+        "eval_count": 145,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "parafrasis",
+      "round": 2,
+      "start_unix_s": 1796869734.9627125,
+      "end_unix_s": 1796869738.482335,
+      "ranked": [
+        {
+          "id": "A-3",
+          "score": 0.6308128431696005
+        },
+        {
+          "id": "B-1",
+          "score": 0.5752995501626905
+        },
+        {
+          "id": "A-1",
+          "score": 0.5640134004772955
+        },
+        {
+          "id": "B-3",
+          "score": 0.45407797464813426
+        },
+        {
+          "id": "A-2",
+          "score": 0.42803577225872125
+        },
+        {
+          "id": "B-2",
+          "score": 0.41342444848377236
+        }
+      ],
+      "sent": [
+        "A-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "Falta información para responder la pregunta. Las fuentes proporcionan información sobre la custodia de expedientes y el punto de recogida, pero no especifican dónde quedan almacenadas las carpetas una vez concluido el trámite. En la fuente A-3 se menciona que los expedientes cerrados se guardan en el armario Fresno, pero no se aclara si esto es el lugar donde quedan almacenadas las carpetas una vez concluido el trámite. En la fuente B-1 se menciona el punto de recogida (sala Junco), pero no se indica dónde se almacenan las carpetas una vez concluido el trámite. Las fuentes no proporcionan información sobre el almacenamiento final de las carpetas tras el trámite concluido.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 36.314,
+        "search": 0.861,
+        "generation": 3482.471,
+        "total": 3519.723
+      },
+      "embed_ollama": {
+        "total_duration": 34489700,
+        "load_duration": 3642400,
+        "prompt_eval_count": 37
+      },
+      "chat_ollama": {
+        "total_duration": 3470200700,
+        "load_duration": 4899400,
+        "prompt_eval_duration": 39271000,
+        "eval_duration": 3372436000,
+        "prompt_eval_count": 283,
+        "eval_count": 194,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_A",
+      "round": 2,
+      "start_unix_s": 1796869738.4984045,
+      "end_unix_s": 1796869739.3861563,
+      "ranked": [
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "A-2",
+        "A-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se encontró información sobre la clave de devolución en las fuentes proporcionadas.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": true,
+      "times_ms": {
+        "embedding": 33.061,
+        "search": 0.38,
+        "generation": 854.495,
+        "total": 887.989
+      },
+      "embed_ollama": {
+        "total_duration": 31539700,
+        "load_duration": 4283500,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 853355400,
+        "load_duration": 4318800,
+        "prompt_eval_duration": 37845000,
+        "eval_duration": 762842000,
+        "prompt_eval_count": 282,
+        "eval_count": 41,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_B",
+      "round": 2,
+      "start_unix_s": 1796869739.399723,
+      "end_unix_s": 1796869741.0356421,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "Falta información para responder la pregunta. Las fuentes proporcionadas no contienen información sobre la clave de devolución. Las fuentes B-3 y B-1 mencionan temas relacionados con devoluciones y recogida de material, pero no especifican la clave de devolución.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 45.832,
+        "search": 0.399,
+        "generation": 1589.876,
+        "total": 1636.16
+      },
+      "embed_ollama": {
+        "total_duration": 30786000,
+        "load_duration": 4150900,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1568413100,
+        "load_duration": 4642800,
+        "prompt_eval_duration": 42316000,
+        "eval_duration": 1480675000,
+        "prompt_eval_count": 275,
+        "eval_count": 84,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_AB",
+      "round": 2,
+      "start_unix_s": 1796869741.0367026,
+      "end_unix_s": 1796869742.603395,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "Falta información para responder la pregunta. Las fuentes proporcionadas no contienen información sobre la clave de devolución. Las fuentes B-3 y B-1 mencionan temas relacionados con devoluciones y recogida de material, pero no especifican la clave de devolución.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 31.134,
+        "search": 0.566,
+        "generation": 1535.151,
+        "total": 1566.908
+      },
+      "embed_ollama": {
+        "total_duration": 30084500,
+        "load_duration": 4174500,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1519084900,
+        "load_duration": 4130000,
+        "prompt_eval_duration": 37749000,
+        "eval_duration": 1473813000,
+        "prompt_eval_count": 275,
+        "eval_count": 84,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "conflicto",
+      "round": 2,
+      "start_unix_s": 1796869742.618939,
+      "end_unix_s": 1796869745.5266733,
+      "ranked": [
+        {
+          "id": "B-2",
+          "score": 0.8629681265171913
+        },
+        {
+          "id": "A-2",
+          "score": 0.8612350323659553
+        },
+        {
+          "id": "A-1",
+          "score": 0.6569860834322532
+        },
+        {
+          "id": "B-1",
+          "score": 0.6146576391361521
+        },
+        {
+          "id": "B-3",
+          "score": 0.581435470034279
+        },
+        {
+          "id": "A-3",
+          "score": 0.5249788539700393
+        }
+      ],
+      "sent": [
+        "B-2",
+        "A-2"
+      ],
+      "answer": {
+        "estado": "conflicto",
+        "respuesta": "Las circulares discrepan sobre el plazo ordinario de entrega del ciclo Níspero. Circular A-2 indica 17 días hábiles, mientras que Circular B-2 indica 23 días hábiles.",
+        "citas": [
+          {
+            "id": "A-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles."
+          },
+          {
+            "id": "B- 2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles."
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 37.033,
+        "search": 0.583,
+        "generation": 2869.916,
+        "total": 2907.593
+      },
+      "embed_ollama": {
+        "total_duration": 35467200,
+        "load_duration": 3598500,
+        "prompt_eval_count": 41
+      },
+      "chat_ollama": {
+        "total_duration": 2856353700,
+        "load_duration": 5065000,
+        "prompt_eval_duration": 38369000,
+        "eval_duration": 2765182000,
+        "prompt_eval_count": 308,
+        "eval_count": 159,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "ausente",
+      "round": 2,
+      "start_unix_s": 1796869745.539263,
+      "end_unix_s": 1796869746.6272955,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.4507518229314043
+        },
+        {
+          "id": "B-1",
+          "score": 0.41115458993276743
+        },
+        {
+          "id": "B-3",
+          "score": 0.39378142933587384
+        },
+        {
+          "id": "B-2",
+          "score": 0.39097788516454396
+        },
+        {
+          "id": "A-2",
+          "score": 0.3808932242308762
+        },
+        {
+          "id": "A-3",
+          "score": 0.3427657788933104
+        }
+      ],
+      "sent": [
+        "A-1",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se proporciona información sobre el importe exacto de la tasa de inscripción en ninguna de las fuentes seleccionadas.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": true,
+      "times_ms": {
+        "embedding": 49.231,
+        "search": 0.559,
+        "generation": 1038.47,
+        "total": 1088.316
+      },
+      "embed_ollama": {
+        "total_duration": 33965700,
+        "load_duration": 3672200,
+        "prompt_eval_count": 35
+      },
+      "chat_ollama": {
+        "total_duration": 1020914600,
+        "load_duration": 4424900,
+        "prompt_eval_duration": 37399000,
+        "eval_duration": 932488000,
+        "prompt_eval_count": 278,
+        "eval_count": 51,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3:4b",
+          "size_vram": 3180247121,
+          "size": 3180247121,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    }
+  ],
+  "start_unix_s": 1796869704.31269,
+  "index_embed_ms": 268.504,
+  "index_ollama": {
+    "total_duration": 256599700,
+    "load_duration": 3677100,
+    "prompt_eval_count": 380
+  },
+  "dimension": 1024,
+  "after_index_models": [
+    {
+      "name": "qwen3-embedding:0.6b",
+      "size_vram": 1212080455,
+      "size": 1212080455,
+      "context_length": 4096
+    }
+  ],
+  "index_bytes": 36864,
+  "persist_ms": 12.341,
+  "passages": {
+    "A-1": "Circular A   /   Ciclo Níspero\nRegistro de solicitudes\nLa recepción de solicitudes se realiza en la mesa Mirlo.\nLa confirmación de registro se entrega en un sobre verde.\nDocumento sintético para pruebas de consulta\nFolio 41",
+    "A-2": "Circular A   /   Ciclo Níspero\nPlazo de entrega\nEn el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles.\nEl cómputo comienza el día posterior al registro.\nDocumento sintético para pruebas de consulta\nFolio 42",
+    "A-3": "Circular A   /   Ciclo Níspero\nCustodia de expedientes\nLos expedientes cerrados se guardan en el armario Fresno.\nLa persona responsable anota la fecha de archivo en el registro.\nDocumento sintético para pruebas de consulta\nFolio 43",
+    "B-1": "Circular B   /   Ciclo Níspero\nRecogida de material\nPara retirar el material se presenta el comprobante de registro.\nEl punto de recogida es la sala Junco.\nDocumento sintético para pruebas de consulta\nFolio 41",
+    "B-2": "Circular B   /   Ciclo Níspero\nPlazo de entrega\nEn el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles.\nEl cómputo comienza el día posterior al registro.\nDocumento sintético para pruebas de consulta\nFolio 42",
+    "B-3": "Circular B   /   Ciclo Níspero\nIdentificación de devoluciones\nLa clave de devolución es ZAFIRO-482.\nLa clave debe figurar junto a la fecha de recepción del material.\nDocumento sintético para pruebas de consulta\nFolio 43"
+  },
+  "end_unix_s": 1796869746.6400077
+}

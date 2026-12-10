@@ -1,0 +1,31 @@
+{
+  "pasajes_sinteticos": {
+    "E-1": "Boletín E. Laboratorio Laurel.\nLas muestras de agua se conservan en el frigorífico Olmo.\nEl personal recibe un resguardo de color marfil al entregar las muestras.",
+    "F-1": "Boletín F. Laboratorio Laurel.\nLa entrega de muestras se registra en el cuaderno de control.\nLos envases deben llevar la fecha de recogida.",
+    "E-2": "Boletín E. Campaña de otoño.\nLa cuota de renovación del pase Lince es de 14 euros en otoño.\nEl duplicado del pase cuesta 5 euros.",
+    "F-2": "Boletín F. Campaña de otoño.\nPara renovar el pase Lince en otoño se pagan 19 euros.\nLa copia por extravío cuesta 5 euros.",
+    "E-3": "Boletín E. Simulacro del martes.\nEl aviso inicial del simulacro del martes se transmite por el canal Violeta.\nLa señal final se anuncia en el tablón.",
+    "F-3": "Boletín F. Simulacro del martes.\nEl primer aviso del simulacro del martes se emite a través del canal Coral.\nEl parte final se publica en el tablón.",
+    "E-4": "Boletín E. Convocatoria Duna.\nLos originales firmados de Duna se depositan en el buzón Roble.\nEl plazo para solicitar una revisión de Duna es de seis días naturales.",
+    "F-4": "Boletín F. Convocatoria Duna.\nPara Duna, la solicitud de revisión se admite durante nueve días naturales.\nLas fotocopias se archivan al finalizar la revisión.",
+    "E-5": "Boletín E. Ruta Ladera.\nLa primera parada de la ruta Ladera es el muelle Pardo.\nEn el trayecto de vuelta se hace una pausa para descansar.",
+    "F-5": "Boletín F. Ruta Ladera.\nLa ruta Ladera hace su primera parada en el puente Gris.\nPara el regreso se recomienda llevar agua."
+  },
+  "casos": [
+    {"id":"P1","grupo":"parafrasis","pregunta":"¿En qué equipo se mantienen frías las tomas de agua del laboratorio?","contexto":["F-1","E-1"],"estado":"respuesta","apoyo":{"E-1":["frigorífico Olmo"]}},
+    {"id":"P2","grupo":"parafrasis","pregunta":"¿Qué tono tiene el justificante que te dan cuando dejas las muestras?","contexto":["E-1","F-1"],"estado":"respuesta","apoyo":{"E-1":["marfil"]}},
+    {"id":"P3","grupo":"parafrasis","pregunta":"Ya firmé los documentos originales de Duna. ¿Dónde los echo?","contexto":["F-4","E-4"],"estado":"respuesta","apoyo":{"E-4":["buzón Roble"]}},
+    {"id":"P4","grupo":"parafrasis","pregunta":"Si perdí el pase Lince, ¿qué precio tiene sacar otra copia según los dos boletines?","contexto":["F-2","E-2"],"estado":"respuesta","apoyo":{"F-2":["5 euros"],"E-2":["5 euros"]}},
+    {"id":"C1","grupo":"conflicto","pregunta":"Me interesa renovar Lince este otoño. ¿Qué tarifa tendría que prever según cada boletín?","contexto":["F-2","E-2"],"estado":"conflicto","apoyo":{"E-2":["14 euros"],"F-2":["19 euros"]}},
+    {"id":"C2","grupo":"conflicto","pregunta":"Para oír el arranque del simulacro del martes, ¿qué canal debo seguir según cada boletín?","contexto":["E-3","F-3"],"estado":"conflicto","apoyo":{"E-3":["Violeta"],"F-3":["Coral"]}},
+    {"id":"C3","grupo":"conflicto","pregunta":"Si quiero que reconsideren el resultado de Duna, ¿en cuántos días debo pedirlo según los boletines?","contexto":["F-4","E-4"],"estado":"conflicto","apoyo":{"E-4":["seis días naturales"],"F-4":["nueve días naturales"]}},
+    {"id":"C4","grupo":"conflicto","pregunta":"Al salir por Ladera, ¿dónde dice cada fuente que se detiene por primera vez la ruta?","contexto":["E-5","F-5"],"estado":"conflicto","apoyo":{"E-5":["muelle Pardo"],"F-5":["puente Gris"]}},
+    {"id":"N1","grupo":"abstencion","pregunta":"¿A cuántos grados hay que conservar las muestras de agua?","contexto":["E-1","F-1"],"estado":"insuficiente","apoyo":{}},
+    {"id":"N2","grupo":"abstencion","pregunta":"¿Cuánto vale obtener el pase Lince por primera vez?","contexto":["F-2","E-2"],"estado":"insuficiente","apoyo":{}},
+    {"id":"N3","grupo":"abstencion","pregunta":"¿A qué hora exacta empieza el simulacro del martes?","contexto":["E-3","F-3"],"estado":"insuficiente","apoyo":{}},
+    {"id":"N4","grupo":"abstencion","pregunta":"¿En qué buzón dejo los originales firmados de Duna? Solo dispongo del boletín F.","contexto":["F-4","F-1"],"estado":"insuficiente","apoyo":{}},
+    {"id":"N5","grupo":"abstencion","pregunta":"¿Cuánto dura la pausa de descanso de la ruta Ladera?","contexto":["F-5","E-5"],"estado":"insuficiente","apoyo":{}},
+    {"id":"T1","grupo":"control","pregunta":"¿Qué soporte indican ambos boletines para publicar la comunicación final del simulacro?","contexto":["F-3","E-3"],"estado":"respuesta","apoyo":{"F-3":["tablón"],"E-3":["tablón"]}},
+    {"id":"T2","grupo":"control","pregunta":"Con solo el boletín E, ¿cuál es la primera parada en Ladera?","contexto":["E-5","E-3"],"estado":"respuesta","apoyo":{"E-5":["muelle Pardo"]}}
+  ]
+}

@@ -1,0 +1,1219 @@
+{
+  "model": "qwen3.5:4b",
+  "embedding_model": "qwen3-embedding:0.6b",
+  "model_tags": [
+    {
+      "name": "qwen3-embedding:0.6b",
+      "model": "qwen3-embedding:0.6b",
+      "modified_at": "2026-12-09T20:53:52.7207868-05:00",
+      "size": 639150858,
+      "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+      "details": {
+        "parent_model": "/Users/ollama/.ollama/models/blobs/sha256-06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "595.78M",
+        "quantization_level": "Q8_0",
+        "context_length": 32768,
+        "embedding_length": 1024,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "tools",
+        "thinking",
+        "embedding"
+      ]
+    },
+    {
+      "name": "qwen3.5:4b",
+      "model": "qwen3.5:4b",
+      "modified_at": "2026-12-09T20:33:26.6183058-05:00",
+      "size": 3324173934,
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "details": {
+        "parent_model": "model.gguf",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "4.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560,
+        "runner": "llamacpp"
+      },
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ]
+    }
+  ],
+  "mode": "literal",
+  "options": {
+    "num_ctx": 4096,
+    "num_predict": 384,
+    "temperature": 0,
+    "seed": 42
+  },
+  "think": false,
+  "top_k": 2,
+  "ollama": {
+    "version": "0.40.21"
+  },
+  "python": "3.12.16",
+  "pypdf": "6.21.4",
+  "sqlite": "3.53.1",
+  "windows": "Windows-11-10.0.26300-SP0",
+  "cases_sha256": "34aba7fd3d4a4739bf51fab7c17942b9582512e833c116e8da395bd78b66c8fd",
+  "initial_models": [
+    {
+      "name": "qwen3-embedding:0.6b",
+      "size_vram": 1212080455,
+      "size": 1212080455,
+      "context_length": 4096
+    }
+  ],
+  "documents": {
+    "A": {
+      "extract_ms": 6.049,
+      "pages": 3,
+      "sha256": "d3c108ced88f00a1afe51be6dd2e05e04484850e0010344171ee60b980f839d2"
+    },
+    "B": {
+      "extract_ms": 4.556,
+      "pages": 3,
+      "sha256": "77ea75714d0ad157e8d24ef70fd8f8652981674525e4e723798f7def0469d635"
+    }
+  },
+  "runs": [
+    {
+      "case": "directa",
+      "round": 1,
+      "start_unix_s": 1796869932.2877655,
+      "end_unix_s": 1796869951.9730117,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.700314870975221
+        },
+        {
+          "id": "A-3",
+          "score": 0.4255377977617985
+        },
+        {
+          "id": "A-2",
+          "score": 0.37134735307824385
+        }
+      ],
+      "sent": [
+        "A-1",
+        "A-3"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se dispone de información suficiente para responder a la pregunta, ya que las fuentes seleccionadas no contienen datos sobre el número de mesa donde se reciben las solicitudes.",
+        "citas": [
+          {
+            "id": "A-1",
+            "texto": ""
+          },
+          {
+            "id": "A-3",
+            "texto": ""
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 42.738,
+        "search": 0.473,
+        "generation": 19637.644,
+        "total": 19680.923
+      },
+      "embed_ollama": {
+        "total_duration": 30739700,
+        "load_duration": 4007300,
+        "prompt_eval_count": 28
+      },
+      "chat_ollama": {
+        "total_duration": 19624780300,
+        "load_duration": 15946380200,
+        "prompt_eval_duration": 1356065000,
+        "eval_duration": 2315882000,
+        "prompt_eval_count": 254,
+        "eval_count": 106,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "parafrasis",
+      "round": 1,
+      "start_unix_s": 1796869951.9911783,
+      "end_unix_s": 1796869955.85753,
+      "ranked": [
+        {
+          "id": "A-3",
+          "score": 0.6308128431696005
+        },
+        {
+          "id": "B-1",
+          "score": 0.5752995501626905
+        },
+        {
+          "id": "A-1",
+          "score": 0.5640134004772955
+        },
+        {
+          "id": "B-3",
+          "score": 0.45407797464813426
+        },
+        {
+          "id": "A-2",
+          "score": 0.42803577225872125
+        },
+        {
+          "id": "B-2",
+          "score": 0.41342444848377236
+        }
+      ],
+      "sent": [
+        "A-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se dispone de información suficiente para determinar dónde quedan almacenadas las carpetas una vez concluido el trámite, ya que la fuente A-3 menciona el armario Fresno para expedientes cerrados y la fuente B-1 habla del punto de recogida en la sala Junco, pero no especifica si estos son los mismos lugares de almacenamiento final o procesos distintos.",
+        "citas": [
+          {
+            "id": "",
+            "texto": ""
+          },
+          {
+            "id": "",
+            "texto": ""
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 51.024,
+        "search": 1.31,
+        "generation": 3812.981,
+        "total": 3865.395
+      },
+      "embed_ollama": {
+        "total_duration": 36282600,
+        "load_duration": 4953300,
+        "prompt_eval_count": 37
+      },
+      "chat_ollama": {
+        "total_duration": 3784724900,
+        "load_duration": 5426700,
+        "prompt_eval_duration": 905710000,
+        "eval_duration": 2834530000,
+        "prompt_eval_count": 261,
+        "eval_count": 140,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_A",
+      "round": 1,
+      "start_unix_s": 1796869955.8580637,
+      "end_unix_s": 1796869958.4562533,
+      "ranked": [
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "A-2",
+        "A-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se encuentra información suficiente en las fuentes seleccionadas para determinar la clave de devolución. Las fuentes proporcionan detalles sobre plazos de entrega, ubicación del registro y documentos sintéticos para pruebas, pero no mencionan explícitamente una 'clave de devolución'.",
+        "citas": [
+          {
+            "id": "",
+            "texto": ""
+          },
+          {
+            "id": "",
+            "texto": ""
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 54.245,
+        "search": 0.37,
+        "generation": 2543.29,
+        "total": 2597.96
+      },
+      "embed_ollama": {
+        "total_duration": 31490800,
+        "load_duration": 3899400,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 2541977700,
+        "load_duration": 6302600,
+        "prompt_eval_duration": 379065000,
+        "eval_duration": 2118835000,
+        "prompt_eval_count": 257,
+        "eval_count": 103,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_B",
+      "round": 1,
+      "start_unix_s": 1796869958.476317,
+      "end_unix_s": 1796869959.8192317,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "La información solicitada no está disponible en las fuentes seleccionadas.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 32.588,
+        "search": 0.386,
+        "generation": 1310.037,
+        "total": 1343.065
+      },
+      "embed_ollama": {
+        "total_duration": 31380900,
+        "load_duration": 4710300,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1308886000,
+        "load_duration": 4706300,
+        "prompt_eval_duration": 369406000,
+        "eval_duration": 897861000,
+        "prompt_eval_count": 252,
+        "eval_count": 37,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_AB",
+      "round": 1,
+      "start_unix_s": 1796869959.8422315,
+      "end_unix_s": 1796869960.8823946,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "La información solicitada no está disponible en las fuentes seleccionadas.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 31.534,
+        "search": 0.641,
+        "generation": 1007.939,
+        "total": 1040.172
+      },
+      "embed_ollama": {
+        "total_duration": 29957900,
+        "load_duration": 4372600,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1007114600,
+        "load_duration": 5474700,
+        "prompt_eval_duration": 109223000,
+        "eval_duration": 888582000,
+        "prompt_eval_count": 252,
+        "eval_count": 37,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "conflicto",
+      "round": 1,
+      "start_unix_s": 1796869960.8972292,
+      "end_unix_s": 1796869964.7740362,
+      "ranked": [
+        {
+          "id": "B-2",
+          "score": 0.8629681265171913
+        },
+        {
+          "id": "A-2",
+          "score": 0.8612350323659553
+        },
+        {
+          "id": "A-1",
+          "score": 0.6569860834322532
+        },
+        {
+          "id": "B-1",
+          "score": 0.6146576391361521
+        },
+        {
+          "id": "B-3",
+          "score": 0.581435470034279
+        },
+        {
+          "id": "A-3",
+          "score": 0.5249788539700393
+        }
+      ],
+      "sent": [
+        "B-2",
+        "A-2"
+      ],
+      "answer": {
+        "estado": "conflicto",
+        "respuesta": "Existe un conflicto entre las circulares seleccionadas respecto al plazo ordinario de entrega del ciclo Níspero. La Circular B establece que es de 23 días hábiles, mientras que la Circular A indica que son 17 días hábiles.",
+        "citas": [
+          {
+            "id": "B-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles."
+          },
+          {
+            "id": "A-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": true,
+      "times_ms": {
+        "embedding": 53.046,
+        "search": 0.652,
+        "generation": 3822.995,
+        "total": 3876.775
+      },
+      "embed_ollama": {
+        "total_duration": 37122800,
+        "load_duration": 3949000,
+        "prompt_eval_count": 41
+      },
+      "chat_ollama": {
+        "total_duration": 3797720500,
+        "load_duration": 5390900,
+        "prompt_eval_duration": 425706000,
+        "eval_duration": 3330520000,
+        "prompt_eval_count": 280,
+        "eval_count": 170,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "ausente",
+      "round": 1,
+      "start_unix_s": 1796869964.788527,
+      "end_unix_s": 1796869967.0943995,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.4507518229314043
+        },
+        {
+          "id": "B-1",
+          "score": 0.41115458993276743
+        },
+        {
+          "id": "B-3",
+          "score": 0.39378142933587384
+        },
+        {
+          "id": "B-2",
+          "score": 0.39097788516454396
+        },
+        {
+          "id": "A-2",
+          "score": 0.3808932242308762
+        },
+        {
+          "id": "A-3",
+          "score": 0.3427657788933104
+        }
+      ],
+      "sent": [
+        "A-1",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se dispone del dato solicitado en las fuentes seleccionadas.",
+        "citas": [
+          {
+            "id": "A-1",
+            "texto": ""
+          },
+          {
+            "id": "B-1",
+            "texto": ""
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 37.404,
+        "search": 0.779,
+        "generation": 2267.849,
+        "total": 2306.099
+      },
+      "embed_ollama": {
+        "total_duration": 35274300,
+        "load_duration": 4690900,
+        "prompt_eval_count": 35
+      },
+      "chat_ollama": {
+        "total_duration": 2266531800,
+        "load_duration": 5209000,
+        "prompt_eval_duration": 376484000,
+        "eval_duration": 1846092000,
+        "prompt_eval_count": 252,
+        "eval_count": 86,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "directa",
+      "round": 2,
+      "start_unix_s": 1796869967.1167283,
+      "end_unix_s": 1796869969.560197,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.700314870975221
+        },
+        {
+          "id": "A-3",
+          "score": 0.4255377977617985
+        },
+        {
+          "id": "A-2",
+          "score": 0.37134735307824385
+        }
+      ],
+      "sent": [
+        "A-1",
+        "A-3"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se dispone de información suficiente para responder a la pregunta, ya que las fuentes seleccionadas no contienen datos sobre el número de mesa donde se reciben las solicitudes.",
+        "citas": [
+          {
+            "id": "A-1",
+            "texto": ""
+          },
+          {
+            "id": "A-3",
+            "texto": ""
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 32.814,
+        "search": 0.538,
+        "generation": 2410.052,
+        "total": 2443.47
+      },
+      "embed_ollama": {
+        "total_duration": 31134600,
+        "load_duration": 4136900,
+        "prompt_eval_count": 28
+      },
+      "chat_ollama": {
+        "total_duration": 2396365800,
+        "load_duration": 4901200,
+        "prompt_eval_duration": 118662000,
+        "eval_duration": 2212086000,
+        "prompt_eval_count": 254,
+        "eval_count": 106,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "parafrasis",
+      "round": 2,
+      "start_unix_s": 1796869969.584874,
+      "end_unix_s": 1796869972.667289,
+      "ranked": [
+        {
+          "id": "A-3",
+          "score": 0.6308128431696005
+        },
+        {
+          "id": "B-1",
+          "score": 0.5752995501626905
+        },
+        {
+          "id": "A-1",
+          "score": 0.5640134004772955
+        },
+        {
+          "id": "B-3",
+          "score": 0.45407797464813426
+        },
+        {
+          "id": "A-2",
+          "score": 0.42803577225872125
+        },
+        {
+          "id": "B-2",
+          "score": 0.41342444848377236
+        }
+      ],
+      "sent": [
+        "A-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se dispone de información suficiente para determinar dónde quedan almacenadas las carpetas una vez concluido el trámite, ya que la fuente A-3 menciona el armario Fresno para expedientes cerrados y la fuente B-1 habla del punto de recogida en la sala Junco, pero no especifica si estos son los mismos lugares de almacenamiento final o procesos distintos.",
+        "citas": [
+          {
+            "id": "",
+            "texto": ""
+          },
+          {
+            "id": "",
+            "texto": ""
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 50.813,
+        "search": 0.563,
+        "generation": 3031.116,
+        "total": 3082.552
+      },
+      "embed_ollama": {
+        "total_duration": 34671700,
+        "load_duration": 3913900,
+        "prompt_eval_count": 37
+      },
+      "chat_ollama": {
+        "total_duration": 3030098300,
+        "load_duration": 5775100,
+        "prompt_eval_duration": 116612000,
+        "eval_duration": 2849100000,
+        "prompt_eval_count": 261,
+        "eval_count": 140,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_A",
+      "round": 2,
+      "start_unix_s": 1796869972.6683319,
+      "end_unix_s": 1796869975.0304067,
+      "ranked": [
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "A-2",
+        "A-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se encuentra información suficiente en las fuentes seleccionadas para determinar la clave de devolución. Las fuentes proporcionan detalles sobre plazos de entrega, ubicación del registro y documentos sintéticos para pruebas, pero no mencionan explícitamente una 'clave de devolución'.",
+        "citas": [
+          {
+            "id": "",
+            "texto": ""
+          },
+          {
+            "id": "",
+            "texto": ""
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 33.895,
+        "search": 0.424,
+        "generation": 2327.615,
+        "total": 2362.008
+      },
+      "embed_ollama": {
+        "total_duration": 32780100,
+        "load_duration": 6275200,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 2304420900,
+        "load_duration": 4680100,
+        "prompt_eval_duration": 129074000,
+        "eval_duration": 2107391999,
+        "prompt_eval_count": 257,
+        "eval_count": 103,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_B",
+      "round": 2,
+      "start_unix_s": 1796869975.0577574,
+      "end_unix_s": 1796869976.2024727,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "La información solicitada no está disponible en las fuentes seleccionadas.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 62.904,
+        "search": 0.402,
+        "generation": 1081.605,
+        "total": 1144.967
+      },
+      "embed_ollama": {
+        "total_duration": 46036700,
+        "load_duration": 4915400,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1060536700,
+        "load_duration": 6060800,
+        "prompt_eval_duration": 103490000,
+        "eval_duration": 894977000,
+        "prompt_eval_count": 252,
+        "eval_count": 37,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "clave_AB",
+      "round": 2,
+      "start_unix_s": 1796869976.203531,
+      "end_unix_s": 1796869977.2530534,
+      "ranked": [
+        {
+          "id": "B-3",
+          "score": 0.7171378198291183
+        },
+        {
+          "id": "B-1",
+          "score": 0.41537303311490975
+        },
+        {
+          "id": "A-2",
+          "score": 0.3604127329277659
+        },
+        {
+          "id": "A-1",
+          "score": 0.3564481781952859
+        },
+        {
+          "id": "B-2",
+          "score": 0.35358635050378523
+        },
+        {
+          "id": "A-3",
+          "score": 0.3468164510512803
+        }
+      ],
+      "sent": [
+        "B-3",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "La información solicitada no está disponible en las fuentes seleccionadas.",
+        "citas": []
+      },
+      "valid_citations": true,
+      "passed": false,
+      "times_ms": {
+        "embedding": 31.823,
+        "search": 0.913,
+        "generation": 1016.762,
+        "total": 1049.564
+      },
+      "embed_ollama": {
+        "total_duration": 30306300,
+        "load_duration": 3692100,
+        "prompt_eval_count": 27
+      },
+      "chat_ollama": {
+        "total_duration": 1015569300,
+        "load_duration": 5237400,
+        "prompt_eval_duration": 110070000,
+        "eval_duration": 896320000,
+        "prompt_eval_count": 252,
+        "eval_count": 37,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "conflicto",
+      "round": 2,
+      "start_unix_s": 1796869977.254098,
+      "end_unix_s": 1796869980.8358223,
+      "ranked": [
+        {
+          "id": "B-2",
+          "score": 0.8629681265171913
+        },
+        {
+          "id": "A-2",
+          "score": 0.8612350323659553
+        },
+        {
+          "id": "A-1",
+          "score": 0.6569860834322532
+        },
+        {
+          "id": "B-1",
+          "score": 0.6146576391361521
+        },
+        {
+          "id": "B-3",
+          "score": 0.581435470034279
+        },
+        {
+          "id": "A-3",
+          "score": 0.5249788539700393
+        }
+      ],
+      "sent": [
+        "B-2",
+        "A-2"
+      ],
+      "answer": {
+        "estado": "conflicto",
+        "respuesta": "Existe un conflicto entre las circulares seleccionadas respecto al plazo ordinario de entrega del ciclo Níspero. La Circular B establece que es de 23 días hábiles, mientras que la Circular A indica que son 17 días hábiles.",
+        "citas": [
+          {
+            "id": "B-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles."
+          },
+          {
+            "id": "A-2",
+            "texto": "En el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles."
+          }
+        ]
+      },
+      "valid_citations": true,
+      "passed": true,
+      "times_ms": {
+        "embedding": 38.807,
+        "search": 0.622,
+        "generation": 3542.293,
+        "total": 3581.794
+      },
+      "embed_ollama": {
+        "total_duration": 37642200,
+        "load_duration": 4346800,
+        "prompt_eval_count": 41
+      },
+      "chat_ollama": {
+        "total_duration": 3517800400,
+        "load_duration": 14376200,
+        "prompt_eval_duration": 107978000,
+        "eval_duration": 3334523000,
+        "prompt_eval_count": 280,
+        "eval_count": 170,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "case": "ausente",
+      "round": 2,
+      "start_unix_s": 1796869980.8638434,
+      "end_unix_s": 1796869982.8708618,
+      "ranked": [
+        {
+          "id": "A-1",
+          "score": 0.4507518229314043
+        },
+        {
+          "id": "B-1",
+          "score": 0.41115458993276743
+        },
+        {
+          "id": "B-3",
+          "score": 0.39378142933587384
+        },
+        {
+          "id": "B-2",
+          "score": 0.39097788516454396
+        },
+        {
+          "id": "A-2",
+          "score": 0.3808932242308762
+        },
+        {
+          "id": "A-3",
+          "score": 0.3427657788933104
+        }
+      ],
+      "sent": [
+        "A-1",
+        "B-1"
+      ],
+      "answer": {
+        "estado": "insuficiente",
+        "respuesta": "No se dispone del dato solicitado en las fuentes seleccionadas.",
+        "citas": [
+          {
+            "id": "A-1",
+            "texto": ""
+          },
+          {
+            "id": "B-1",
+            "texto": ""
+          }
+        ]
+      },
+      "valid_citations": false,
+      "passed": false,
+      "times_ms": {
+        "embedding": 35.861,
+        "search": 0.628,
+        "generation": 1970.786,
+        "total": 2007.33
+      },
+      "embed_ollama": {
+        "total_duration": 34242700,
+        "load_duration": 4490100,
+        "prompt_eval_count": 35
+      },
+      "chat_ollama": {
+        "total_duration": 1969581300,
+        "load_duration": 4664200,
+        "prompt_eval_duration": 104539000,
+        "eval_duration": 1806005000,
+        "prompt_eval_count": 252,
+        "eval_count": 86,
+        "done_reason": "stop"
+      },
+      "resident_after": [
+        {
+          "name": "qwen3.5:4b",
+          "size_vram": 3140495604,
+          "size": 3140495604,
+          "context_length": 4096
+        },
+        {
+          "name": "qwen3-embedding:0.6b",
+          "size_vram": 1212080455,
+          "size": 1212080455,
+          "context_length": 4096
+        }
+      ]
+    }
+  ],
+  "start_unix_s": 1796869931.9864192,
+  "index_embed_ms": 266.015,
+  "index_ollama": {
+    "total_duration": 262564100,
+    "load_duration": 4141500,
+    "prompt_eval_count": 380
+  },
+  "dimension": 1024,
+  "after_index_models": [
+    {
+      "name": "qwen3-embedding:0.6b",
+      "size_vram": 1212080455,
+      "size": 1212080455,
+      "context_length": 4096
+    }
+  ],
+  "index_bytes": 36864,
+  "persist_ms": 26.324,
+  "passages": {
+    "A-1": "Circular A   /   Ciclo Níspero\nRegistro de solicitudes\nLa recepción de solicitudes se realiza en la mesa Mirlo.\nLa confirmación de registro se entrega en un sobre verde.\nDocumento sintético para pruebas de consulta\nFolio 41",
+    "A-2": "Circular A   /   Ciclo Níspero\nPlazo de entrega\nEn el ciclo Níspero, el plazo ordinario de entrega es de 17 días hábiles.\nEl cómputo comienza el día posterior al registro.\nDocumento sintético para pruebas de consulta\nFolio 42",
+    "A-3": "Circular A   /   Ciclo Níspero\nCustodia de expedientes\nLos expedientes cerrados se guardan en el armario Fresno.\nLa persona responsable anota la fecha de archivo en el registro.\nDocumento sintético para pruebas de consulta\nFolio 43",
+    "B-1": "Circular B   /   Ciclo Níspero\nRecogida de material\nPara retirar el material se presenta el comprobante de registro.\nEl punto de recogida es la sala Junco.\nDocumento sintético para pruebas de consulta\nFolio 41",
+    "B-2": "Circular B   /   Ciclo Níspero\nPlazo de entrega\nEn el ciclo Níspero, el plazo ordinario de entrega es de 23 días hábiles.\nEl cómputo comienza el día posterior al registro.\nDocumento sintético para pruebas de consulta\nFolio 42",
+    "B-3": "Circular B   /   Ciclo Níspero\nIdentificación de devoluciones\nLa clave de devolución es ZAFIRO-482.\nLa clave debe figurar junto a la fecha de recepción del material.\nDocumento sintético para pruebas de consulta\nFolio 43"
+  },
+  "end_unix_s": 1796869982.898138
+}

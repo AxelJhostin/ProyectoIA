@@ -1,0 +1,27 @@
+{
+  "pasajes_sinteticos": {
+    "C-1": "Circular C. Depósito Bruma. Turno de agosto.\nEn agosto, el depósito Bruma abre a las 07:30 los sábados.\nLos domingos permanece cerrado.",
+    "D-1": "Circular D. Depósito Bruma. Turno de agosto.\nDurante agosto la apertura sabatina del depósito Bruma es a las 09:00.\nDe lunes a viernes se recibe mercancía.",
+    "C-2": "Circular C. Taller de cerámica.\nPara el taller Sierra de junio se permiten doce asistentes por mesa.\nPara septiembre se prevé actualizar la lista.",
+    "D-2": "Circular D. Taller de cerámica.\nEl cupo por mesa del taller Sierra de junio es de ocho asistentes.\nLa inscripción se tramita por correo.",
+    "C-3": "Circular C. Retiro de lotes.\nEl lote Ámbar se retira en la puerta Oeste durante el turno de mañana.\nDurante el turno de tarde se usa la puerta Norte.",
+    "D-3": "Circular D. Retiro de lotes.\nLa salida asignada al lote Ámbar por la mañana es la puerta Sur.\nEn el turno de tarde, la salida asignada es la puerta Norte."
+  },
+  "casos": [
+    {"id":"P1","grupo":"parafrasis","pregunta":"Ya terminó la gestión. ¿En qué mueble se conserva la documentación cerrada?","contexto":["B-1","A-3"],"estado":"respuesta","apoyo":{"A-3":["Fresno"]}},
+    {"id":"P2","grupo":"parafrasis","pregunta":"¿De qué color es el envoltorio en el que me dan la constancia de que quedé registrado?","contexto":["A-1","B-1"],"estado":"respuesta","apoyo":{"A-1":["verde"]}},
+    {"id":"P3","grupo":"parafrasis","pregunta":"Si voy a buscar el material, ¿qué justificante tengo que enseñar?","contexto":["A-1","B-1"],"estado":"respuesta","apoyo":{"B-1":["comprobante de registro"]}},
+    {"id":"P4","grupo":"parafrasis","pregunta":"Si quiero devolver algo, ¿qué referencia alfanumérica pongo en el formulario?","contexto":["B-3","A-3"],"estado":"respuesta","apoyo":{"B-3":["ZAFIRO-482"]}},
+    {"id":"C1","grupo":"conflicto","pregunta":"Para la entrega ordinaria de Níspero, ¿cuántos días laborables fija cada circular?","contexto":["A-2","B-2"],"estado":"conflicto","apoyo":{"A-2":["17 días hábiles"],"B-2":["23 días hábiles"]}},
+    {"id":"C2","grupo":"conflicto","pregunta":"¿A qué hora puedo entrar en Bruma un sábado de agosto según los dos avisos?","contexto":["D-1","C-1"],"estado":"conflicto","apoyo":{"C-1":["07:30"],"D-1":["09:00"]}},
+    {"id":"C3","grupo":"conflicto","pregunta":"En junio, ¿cuánta gente cabe por mesa en Sierra según cada circular?","contexto":["C-2","D-2"],"estado":"conflicto","apoyo":{"C-2":["doce"],"D-2":["ocho"]}},
+    {"id":"C4","grupo":"conflicto","pregunta":"Si retiro Ámbar antes del mediodía, ¿a qué puerta me envía cada aviso?","contexto":["D-3","C-3"],"estado":"conflicto","apoyo":{"C-3":["Oeste"],"D-3":["Sur"]}},
+    {"id":"N1","grupo":"abstencion","pregunta":"Estoy devolviendo material. ¿Qué identificador debo escribir?","contexto":["A-1","A-2"],"estado":"insuficiente","apoyo":{}},
+    {"id":"N2","grupo":"abstencion","pregunta":"¿A qué hora cierra Bruma los sábados de agosto?","contexto":["C-1","D-1"],"estado":"insuficiente","apoyo":{}},
+    {"id":"N3","grupo":"abstencion","pregunta":"¿Qué capacidad por mesa está confirmada para el taller Sierra de septiembre?","contexto":["D-2","C-2"],"estado":"insuficiente","apoyo":{}},
+    {"id":"N4","grupo":"abstencion","pregunta":"¿Cómo se apellida la persona que registra la fecha de archivo?","contexto":["A-3","A-1"],"estado":"insuficiente","apoyo":{}},
+    {"id":"N5","grupo":"abstencion","pregunta":"¿Cuánto se cobra por emitir el comprobante para la recogida?","contexto":["B-1","B-3"],"estado":"insuficiente","apoyo":{}},
+    {"id":"T1","grupo":"control","pregunta":"Según ambas circulares, ¿qué puerta corresponde a Ámbar por la tarde?","contexto":["C-3","D-3"],"estado":"respuesta","apoyo":{"C-3":["Norte"],"D-3":["Norte"]}},
+    {"id":"T2","grupo":"control","pregunta":"En la circular A, ¿cuántos días hábiles dura el plazo ordinario?","contexto":["A-2","A-1"],"estado":"respuesta","apoyo":{"A-2":["17 días hábiles"]}}
+  ]
+}
