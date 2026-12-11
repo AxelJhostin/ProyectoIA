@@ -73,6 +73,10 @@ El modelo de bloques se serializa a JSON y produce Markdown bajo demanda. Las ci
 4. Publicar en una transacción corta tras verificar la revisión y el estado del documento. Un reintento reemplaza el trabajo incompleto. Al arrancar, marcar como interrumpidos los trabajos en curso y permitir reintento. Cada hilo usa su propia conexión SQLite. Las llamadas a Ollama ocurren fuera de las transacciones.
 5. Al confirmar el borrado, marcar el documento en retirada y excluirlo de toda lectura nueva en la misma transacción. Invalidar los resultados de sesión afectados. Después limpiar archivos y registros asociados de manera reintentable. Si Windows mantiene abierto el PDF, conservar el estado de retirada y mostrar que falta completar la limpieza. Un trabajo antiguo no puede volver a publicarlo.
 
+La limpieza del original y el índice se ejecuta en la cola local. Tras retirar el original, una transacción borra el documento y sus derivados y deja un comprobante de finalización que contiene únicamente el ID del trabajo. Al reiniciar se reanudan los borrados que estaban en curso. Un fallo de borrado mantiene el documento fuera de la recuperación y ofrece un reintento. La extracción y la indexación comprueban estado y revisión antes de publicar.
+
+**Índice vectorial.** «Indexar para búsqueda» encola los documentos ya extraídos y mantiene accesible su representación. La segmentación corta cada bloque en tramos de hasta 1000 caracteres, con preferencia por espacios, y conserva los rangos físicos. Como límite provisional, cada documento admite hasta 2000 fragmentos. Ollama calcula vectores en lotes de ocho, con truncado desactivado. La aplicación valida 1024 dimensiones, finitud y norma, normaliza los vectores y guarda sus componentes como BLOB `float32` de orden little-endian. El índice registra revisión, modelo, digest y versión del proceso. Los vectores completos y el estado «Listo para buscar» se publican juntos. Si falla o se interrumpe el trabajo, el PDF vuelve a «Texto extraído» y puede reindexarse. Los datos incompletos quedan fuera de la búsqueda.
+
 ## Consulta y política de evidencia
 
 ```mermaid
@@ -101,7 +105,7 @@ sequenceDiagram
 
 **Recuperación.** Rechazar selecciones vacías, parciales o incompatibles. Verificar de nuevo el ámbito al salir de la cola. Filtrar antes de ordenar por producto escalar de vectores normalizados. Empezar con dos pasajes como referencia de la PoC. El presupuesto debe incluir instrucciones, pregunta, procedencia y reserva de salida. Evitar deducir que falta evidencia a partir de un umbral de similitud sin calibrar.
 
-**Generación.** La referencia es el prompt `ADJUSTED` de [confirmar.py](../poc/confirmar.py), con una sola llamada al generador por consulta que tenga evidencia. El modelo propone el estado y citas literales con identificadores efímeros. La aplicación conserva una tabla de correspondencia entre cada ID, revisión, página, bloque y rango enviado. El contrato de la aplicación es independiente del prompt y de la forma interna de cada experimento.
+**Generación.** El prompt de producto conserva las instrucciones de `ADJUSTED` de [confirmar.py](../poc/confirmar.py). Cada consulta con evidencia realiza una llamada al generador. Si Ollama aborta por alcanzar su límite de repetición de tokens, la aplicación reintenta una vez con `repeat_penalty=1.10` y los mismos pasajes y esquema. `qwen3:8b` devuelve el estado, la respuesta y citas literales. La aplicación comprueba el esquema y resuelve cada cita contra los fragmentos enviados. La página y el rango se calculan a partir del texto citado. Se usan hasta dos pasajes completos y un presupuesto conservador de bytes UTF-8 para reservar espacio al formato del chat y a la salida. El contrato de la aplicación es independiente del prompt y de la forma interna de cada experimento.
 
 | Resultado público | Condición y presentación |
 |---|---|
@@ -122,24 +126,39 @@ Rutas bajo `/api/v1`. Los trabajos documentales son persistentes y las consultas
 | `GET /documents` | Lista de documentos con estado, páginas y cobertura parcial. |
 | `POST /documents` | PDF por formulario multipart. Devuelve 202 con ID de documento y trabajo. |
 | `GET /jobs/{id}` | Etapa, situación del trabajo y error recuperable si existe. |
-| `POST /documents/{id}/retry` | Reanuda una operación fallida sin crear dos revisiones activas. Devuelve el ID del trabajo. |
-| `DELETE /documents/{id}` | Excluye el documento inmediatamente y responde 202 con trabajo de limpieza. |
+| `POST /documents/{id}/retry` | Reintenta una extracción, indexación o limpieza fallida. Devuelve 202 con el ID del trabajo. |
+| `DELETE /documents/{id}` | Excluye el documento inmediatamente y responde 202 con el trabajo de limpieza. El estado final es `eliminado`. Mientras se retira o hay un fallo de limpieza, el original y la representación responden 410. |
 | `GET /documents/{id}/original` | Sirve el PDF autorizado por ID. El cliente usa la página de la cita como destino del visor. |
+| `GET /documents/{id}/representation` | Devuelve bloques y páginas físicas de la revisión extraída. Acepta `format=json` o `format=markdown`. |
+| `POST /documents/{id}/index` | Encola la construcción o reconstrucción del índice. Devuelve 202 con el ID del documento y su trabajo. |
+| `POST /search` | Recibe `pregunta`, `documentos` y `top_k`. Devuelve pasajes ordenados con revisión, página, rango y similitud. SQLite filtra selección y revisiones listas compatibles antes del cálculo de similitud y el corte. Una selección incompleta o incompatible devuelve 409. |
 | `POST /queries` | Pregunta y lista de IDs. Devuelve 202 con ID de consulta una vez validada la selección. |
-| `GET /queries/{id}` | En cola, en curso, finalizada o fallida. Al finalizar incluye estado documental, respuesta y fuentes con ID de cita, documento, revisión, página o rango y texto exacto. Revalidar fuentes al servir el resultado. |
+| `GET /queries/{id}` | `en_cola`, `en_curso`, `finalizada` o `fallida`. El campo `resultado` contiene estado documental, respuesta y citas con ID, documento, revisión, página, rango y texto exacto. Las fuentes se revalidan al servir el resultado. |
 
 Los errores llevan código estable, mensaje comprensible e ID de operación. Distinguir petición inválida, recurso inexistente o retirado, revisión incompatible y motor indisponible. Una pregunta con evidencia insuficiente es una consulta completada.
+
+El servidor mantiene en memoria hasta 32 consultas. Los resultados terminados caducan a los 20 minutos desde el envío y se pueden retirar antes para liberar un espacio. Los resultados de sesión se pierden al reiniciar.
 
 ## Orden de construcción
 
 | Incremento verificable | Criterios de salida |
 |---|---|
-| Arranque local, biblioteca, carga y extracción | Comprobar original, páginas y errores de entrada. CA-01 a CA-03 y diagnóstico de CA-10. |
-| Índice persistente, selección y reintento | Reabrir, interrumpir, reintentar y demostrar aislamiento A/B. CA-04, CA-05, CA-12 y CA-15. |
-| Consulta, citas y visor | Revisar una paráfrasis, ausencia, coincidencia y desacuerdo real sobre PDF. CA-06 a CA-10. |
-| Borrado y aceptación en Windows | Retirar una fuente en plena consulta, medir con interfaz abierta y ejecutar el recorrido desconectado. CA-11, CA-13, CA-14 y CA-16. |
+| Arranque local, biblioteca, carga y extracción | Implementado. Se comprobó original, páginas, errores de entrada y diagnóstico. CA-01 a CA-03 tienen evidencia del flujo de extracción. La disponibilidad para consultar, los pasajes multipágina citados y el fallo durante generación se verificarán con RAG. |
+| Índice persistente, selección y reintento | Implementado para recuperación. Las pruebas de API con embeddings controlados comprueban el filtro A/B, la persistencia y el rechazo de vectores incompatibles o inválidos. CA-04, CA-05 y CA-12. La abstención y las citas de CA-04 se completan con generación. |
+| Consulta, citas y visor | Verificados con Ollama local la abstención para A y la respuesta `ZAFIRO-482` con cita a la página física 3 de B. B requirió un reintento por el límite de repetición. El recorrido web y el script se probaron además con Ollama simulado. La evaluación de paráfrasis y conflictos en el producto sigue pendiente. CA-06 a CA-10. |
+| Borrado y reintentos | Verificados la retirada durante una consulta, las citas previas, la persistencia del borrado, el reintento y los PDF con nombres iguales. Edge confirmó el retiro del visor y las citas. CA-11, CA-12 y parte de CA-16. |
+| Aceptación en Windows | Ejecutar el recorrido con Internet desconectado, medir el producto con el navegador abierto y completar los casos de seguridad documental. CA-13, CA-14 y CA-16. |
+
+En el incremento de extracción, los estados son en cola, procesando, extraído y error. Los límites iniciales de 20 MiB y 200 páginas son valores provisionales. pypdf proporciona el texto por página y el código del proyecto asigna el orden, los bloques y sus rangos. La primera versión conserva el texto de títulos presente en la extracción. La reconstrucción de jerarquías complejas, OCR y la evaluación en PDF representativos quedan para las fases de representación avanzada.
 
 Las pruebas de lógica cubren rangos, selección, presupuesto y validación. Las de integración usan SQLite real, archivos controlados y fallos simulados del motor. La aceptación final usa Ollama y el navegador reales. Registrar por separado falsos conflictos, conflictos omitidos y abstenciones indebidas. El paso a producción de una variante requiere revisar las regresiones por pregunta.
+
+### Evolución posterior al MVP
+
+1. Comparar los extractores pypdf y Docling con el mismo corpus representativo. Medir fidelidad, páginas, orden de lectura, tablas, tiempo y recursos, y comprobar el efecto en la evidencia recuperada.
+2. Comparar texto plano, Markdown, XML jerárquico y contexto con metadatos derivados de los mismos bloques. Medir por separado el efecto de la serialización, la segmentación y la estrategia de recuperación.
+3. Comparar recuperación vectorial, FTS5/BM25 y fusión mediante RRF. Mantener documentos, fragmentos y preguntas equivalentes.
+4. Incorporar primero relaciones estructurales verificables. Evaluar después relaciones semánticas con procedencia y la expansión acotada de contexto. Medir el beneficio antes de promover una técnica al producto.
 
 **Decisiones pendientes.** Determinar los límites de páginas, tamaño, espera y contexto con el corpus acordado. La recuperación híbrida se evaluará sobre el mismo conjunto de fragmentos cuando el flujo base sea estable. La fecha exacta, la rúbrica y el corpus académico continúan abiertos.
 

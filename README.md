@@ -2,7 +2,50 @@
 
 Proyecto académico de una aplicación web en Windows para consultar PDF en español mediante modelos locales y verificar las respuestas en sus páginas de origen. El nombre comercial sigue pendiente.
 
-**Estado.** Arquitectura aprobada y PoC de consola ejecutada. La estructura del producto está preparada para la primera entrega de biblioteca e ingestión. El servidor y la interfaz aún están pendientes de implementación.
+**Estado.** La biblioteca local carga, conserva, extrae e indexa PDF textuales. Los documentos listos se pueden seleccionar para recibir una respuesta de Ollama con citas que abren la página original.
+
+El botón «Eliminar» pide confirmación y deshabilita el acceso al documento y sus citas desde el inicio. Cuando falle una extracción, una indexación o un borrado, la biblioteca muestra el estado y ofrece un reintento.
+
+## Arrancar en Windows
+
+Desde la raíz, con Python 3.13 y uv disponibles. El primer comando prepara el entorno desde el archivo de bloqueo. Con el entorno preparado, se puede arrancar con el segundo comando y abrir [la biblioteca](http://127.0.0.1:8000/).
+
+```powershell
+uv sync --locked --python 3.13
+.\.venv\Scripts\python.exe -m uvicorn --app-dir src --factory consulta_documental.api.app:create_app --host 127.0.0.1 --port 8000 --no-proxy-headers
+```
+
+Carga `poc/pdf/circular-A.pdf`, espera «Texto extraído» y abre «Ver texto por página». El folio impreso 41 corresponde a la primera página física. Para abrir el PDF completo o saltar a esa página, usa el enlace mostrado por la biblioteca.
+
+Los PDF y SQLite se guardan en `%LOCALAPPDATA%\ConsultaDocumental`. Para una biblioteca independiente, establece `CONSULTA_DATA_DIR` en una carpeta distinta antes de arrancar. Ollama puede estar apagado durante la carga y extracción. «Comprobar conexión» lee el inventario local de modelos.
+
+## Comprobar el índice con Ollama
+
+En Windows PowerShell 5.1 o PowerShell 7, desde la raíz. Comprueba que la lista incluye `qwen3-embedding:0.6b`. Para separar los datos de prueba de tu biblioteca habitual, inicia el servidor con un directorio temporal nuevo.
+
+```powershell
+ollama list
+$env:CONSULTA_DATA_DIR = Join-Path $env:TEMP ("consulta-indice-" + [guid]::NewGuid().ToString("N"))
+.\.venv\Scripts\python.exe -m uvicorn --app-dir src --factory consulta_documental.api.app:create_app --host 127.0.0.1 --port 8000 --no-proxy-headers
+```
+
+En otra terminal, también desde la raíz, carga e indexa dos PDF sintéticos y ejecuta tres búsquedas con `top_k=1`.
+
+```powershell
+./scripts/verificar-indice.ps1
+```
+
+La fila A debe devolver un fragmento de A y la fila B uno de B. AB muestra cuál obtuvo mayor similitud. «ContieneClave» indica si el pasaje trae `ZAFIRO-482`, que solo aparece en B. Esta comprobación usa únicamente el modelo de embeddings.
+
+### Comprobar respuestas y citas
+
+Con el servidor reiniciado y `qwen3:8b` disponible, ejecuta en la segunda terminal:
+
+```powershell
+.\scripts\verificar-indice.ps1 -Respuestas
+```
+
+El script prepara los dos PDF sintéticos y pregunta por la clave. A debe producir `insuficiente` con cero citas. B debe responder `ZAFIRO-482` y citar la página física 3 de B. La columna «Valida» comprueba ambos resultados. También puedes seleccionar los PDF ya indexados y escribir la pregunta desde la biblioteca.
 
 ## Ubicación del trabajo
 

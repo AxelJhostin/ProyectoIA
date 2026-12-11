@@ -35,7 +35,7 @@ Con respuestas simuladas, exigir estados, pertenencia de citas y rangos exactos.
 
 ## Comprobaciones desde la raíz
 
-`pyproject.toml` configura pytest y Ruff para el producto. Los comandos siguientes requieren ambas herramientas en el entorno de desarrollo. El proyecto todavía está en preparación. Los casos automatizados se añadirán con cada incremento y una colección vacía se registra como pendiente.
+`pyproject.toml` configura pytest y Ruff para el producto. Ejecutar desde el entorno de desarrollo preparado según el README. Una colección vacía se registra como pendiente.
 
 ```powershell
 python -m pytest -q
@@ -49,3 +49,5 @@ Para una tarea concreta, empezar por el archivo afectado o usar `python -m pytes
 ## Cierre de un incremento
 
 Revisar el cambio y los archivos nuevos, indicar qué CA se cubrieron y qué quedó pendiente. Registrar el comando y el resultado real, incluidos los fallos. Si cambia una regla pública, actualizar el contrato y su prueba en el mismo incremento. Cuando se prepare el entorno con uv, versionar el archivo de bloqueo de las dependencias verificadas.
+
+Documentar qué lógica implementa el proyecto, qué resuelven las bibliotecas o modelos preentrenados y cómo comprobar el resultado. Al incorporar un algoritmo, explicar sus entradas, decisiones, salidas y limitaciones junto al módulo o en su apartado de arquitectura. El propietario debe poder reproducir y defender la implementación con un ejemplo pequeño y sus pruebas.

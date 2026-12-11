@@ -1,6 +1,6 @@
 # Requisitos y criterios de aceptación del MVP en Windows
 
-**Estado:** alcance del MVP y PoC aislada aprobados por el propietario. La [PoC en Windows](02-viabilidad-y-poc.md) aporta evidencia parcial para CA-03, CA-04, CA-06, CA-07, CA-09 y CA-14. La aceptación de extremo a extremo del MVP sigue pendiente.
+**Estado.** La biblioteca, extracción, indexación y consulta con citas están implementadas. La prueba con Ollama local confirmó la abstención con A y la respuesta con la clave y página correctas con B (CA-04, CA-06 y CA-07). Las pruebas de integración verifican el borrado durante una consulta, la invalidación de citas y la recuperación de trabajos (CA-11 y CA-12). La aceptación completa requiere aún la prueba con Internet desconectado, las mediciones del producto en Windows y los casos pendientes de calidad y seguridad documental.
 
 **Referencia:** [brief original, secciones 2 a 5, 12, 15 y 16](../PROYECTO_IA_LOCAL_BRIEF_CODEX.md). Se conservan sus identificadores RF y RNF. Para RNF-04 prevalece la actualización del propietario que establece Windows como plataforma principal.
 

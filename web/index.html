@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Biblioteca documental</title>
+    <link rel="stylesheet" href="/web/biblioteca.css">
+    <script type="module" src="/web/biblioteca.js"></script>
+  </head>
+  <body>
+    <main>
+      <header class="masthead">
+        <h1>Biblioteca documental</h1>
+        <p id="diagnostico" role="status">Comprobando Ollama local…</p>
+        <button id="comprobar" type="button" class="secondary">Comprobar conexión</button>
+      </header>
+      <div class="layout">
+        <section aria-labelledby="documentos">
+          <h2 id="documentos">Documentos</h2>
+          <ul id="biblioteca" aria-label="Documentos cargados"></ul>
+          <p id="vacio" hidden>Carga un PDF para empezar.</p>
+        </section>
+        <aside aria-labelledby="carga">
+          <h2 id="carga">Cargar PDF</h2>
+          <form id="formulario">
+            <label for="archivo">PDF con texto seleccionable</label>
+            <input id="archivo" name="file" type="file" accept=".pdf,application/pdf" required>
+            <button type="submit">Cargar documento</button>
+          </form>
+          <p id="mensaje" role="status"></p>
+        </aside>
+      </div>
+      <section id="consulta" aria-labelledby="consultar">
+        <h2 id="consultar">Consultar documentos</h2>
+        <form id="preguntar">
+          <label for="pregunta">Pregunta sobre los documentos seleccionados</label>
+          <textarea id="pregunta" rows="3" maxlength="2000" required></textarea>
+          <button type="submit">Consultar</button>
+        </form>
+        <p id="estado-consulta" role="status"></p>
+        <div id="resultado-consulta" hidden>
+          <h3 id="titulo-respuesta"></h3>
+          <p id="respuesta"></p>
+          <ol id="citas" aria-label="Fuentes citadas"></ol>
+        </div>
+      </section>
+      <section id="paginas" aria-labelledby="texto" hidden>
+        <h2 id="texto" tabindex="-1">Texto extraído</h2>
+        <p id="nombre"></p>
+        <div id="bloques"></div>
+      </section>
+    </main>
+  </body>
+</html>
