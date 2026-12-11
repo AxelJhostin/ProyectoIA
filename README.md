@@ -2,9 +2,11 @@
 
 Proyecto académico de una aplicación web en Windows para consultar PDF en español mediante modelos locales y verificar las respuestas en sus páginas de origen. El nombre comercial sigue pendiente.
 
-**Estado.** La biblioteca local carga, conserva, extrae e indexa PDF textuales. Los documentos listos se pueden seleccionar para recibir una respuesta de Ollama con citas que abren la página original.
+**Estado al 10 de diciembre de 2026.** El MVP pasó la aceptación offline en Windows con 10 de 10 comprobaciones y 7 de 7 consultas válidas. La biblioteca carga, conserva, extrae e indexa PDF textuales. La consulta usa el índice vectorial de SQLite y los modelos locales de Ollama. Las citas abren el PDF en su página física. [Informe de aceptación](docs/13-aceptacion-windows.md#resultado-verificado)
 
 El botón «Eliminar» pide confirmación y deshabilita el acceso al documento y sus citas desde el inicio. Cuando falle una extracción, una indexación o un borrado, la biblioteca muestra el estado y ofrece un reintento.
+
+pypdf sigue siendo el extractor del MVP. La primera comparación con tres PDF reales mostró que Docling conserva algunas filas de tablas con mayor claridad, con un coste mayor en tiempo y memoria. Queda pendiente medir el efecto sobre la recuperación de evidencia en preguntas tabulares. [Comparación de extractores](docs/14-comparacion-extractores.md#primera-corrida-con-pdf-reales)
 
 ## Arrancar en Windows
 
@@ -53,7 +55,8 @@ El script prepara los dos PDF sintéticos y pregunta por la clave. A debe produc
 |---|---|
 | [src/consulta_documental](src/consulta_documental/) | Paquete Python del MVP. `api` expone HTTP, `documentos` gestiona el archivo y sus revisiones, `consultas` procesa preguntas, `infraestructura` conecta los recursos locales. |
 | [web](web/) | Interfaz del navegador servida por FastAPI. |
-| [tests](tests/) | Pruebas unitarias, de integración y de aceptación de extremo a extremo. |
+| [tests](tests/) | Pruebas unitarias y de integración del producto. |
+| [scripts](scripts/) | Comprobación del índice, aceptación en Windows y comparación de extractores. |
 | [poc](poc/) | Experimentos reproducibles, PDF sintéticos y resultados de referencia. |
 | [docs](docs/) | Requisitos, decisiones y evidencia técnica. |
 | [AGENTS.md](AGENTS.md) | Mapa breve para trabajar por tarea con Codex. |
@@ -61,6 +64,7 @@ El script prepara los dos PDF sintéticos y pregunta por la clave. A debe produc
 ## Documentación vigente
 
 - [Aceptación en Windows sin Internet y con mediciones](docs/13-aceptacion-windows.md)
+- [Comparación de pypdf y Docling con PDF reales](docs/14-comparacion-extractores.md)
 - [Requisitos y 16 escenarios de aceptación](docs/03-requerimientos-y-reglas.md)
 - [Arquitectura, almacenamiento y contrato HTTP](docs/05-arquitectura.md)
 - [Estándares de código y pruebas](docs/12-estandares.md)

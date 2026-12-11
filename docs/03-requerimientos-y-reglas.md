@@ -1,6 +1,6 @@
 # Requisitos y criterios de aceptación del MVP en Windows
 
-**Estado.** La biblioteca, extracción, indexación y consulta con citas están implementadas. La prueba con Ollama local confirmó la abstención con A y la respuesta con la clave y página correctas con B (CA-04, CA-06 y CA-07). Las pruebas de integración verifican el borrado durante una consulta, la invalidación de citas y la recuperación de trabajos (CA-11 y CA-12). La aceptación completa requiere aún la prueba con Internet desconectado, las mediciones del producto en Windows y los casos pendientes de calidad y seguridad documental.
+**Estado.** La [aceptación offline del MVP](13-aceptacion-windows.md#resultado-verificado) pasó el 10 de diciembre de 2026. Confirmó el recorrido, la medición con Edge y los casos de seguridad definidos para los PDF sintéticos. La [comparación inicial de extractores](14-comparacion-extractores.md#primera-corrida-con-pdf-reales) usó tres PDF reales. Quedan por anotar el corpus y medir recuperación y respuestas con esas fuentes.
 
 **Referencia:** [brief original, secciones 2 a 5, 12, 15 y 16](../PROYECTO_IA_LOCAL_BRIEF_CODEX.md). Se conservan sus identificadores RF y RNF. Para RNF-04 prevalece la actualización del propietario que establece Windows como plataforma principal.
 
@@ -76,7 +76,13 @@ A y B son **roles de prueba** para dos documentos distinguibles. Se podrán usar
 
 **Evaluación de calidad.** Anotar antes de ejecutar cada caso la pregunta, selección, resultado esperado y pasajes aceptables. En consultas respondibles, medir la fracción de pasajes de referencia recuperados en los primeros k y la cobertura de afirmaciones por citas. Revisar si cada cita realmente sustenta su afirmación. En preguntas sin respuesta y conflictivas, registrar aciertos y fallos por separado. Ajustar con casos de desarrollo y reservar otros para evaluación. Un caso positivo, uno negativo y uno conflictivo permiten comprobar las rutas del sistema; la calidad global se estima con el corpus cuando esté definido.
 
-**Cierre del MVP.** El registro de aceptación enlazará RF/RNF, escenario, versión, resultado y evidencia observada. Cada escenario obligatorio deberá pasar o tener una excepción explícita aceptada por el propietario. Para afirmar que la entrega cumple son necesarias la demostración offline en Windows, la inspección de las citas en los PDF originales y las mediciones reales. La PoC puede aportar evidencia parcial antes de que exista interfaz.
+**Trazabilidad.** Los escenarios de este documento definen lo que debe comprobarse. Los informes de aceptación, las pruebas y la PoC registran qué casos se ejercitaron y con qué evidencia.
+
+| Evidencia disponible | Escenarios ejercitados |
+|---|---|
+| [Recorrido offline y mediciones en Windows](13-aceptacion-windows.md#resultado-verificado) | Carga, aislamiento A/B, citas, abstención, retirada, recursos y seguridad documental con PDF sintéticos. CA-01, CA-04, CA-06, CA-07, CA-11, CA-13, CA-14 y CA-16. |
+| [Pruebas de integración](../tests/integration/test_document_library.py) y [pruebas unitarias](../tests/unit/) | Formatos inválidos, procedencia, filtro antes de ordenar, vectores inválidos, presupuesto de contexto, citas rechazadas, diagnóstico, reintentos y cola. CA-02, CA-03, CA-04, CA-05, CA-06, CA-08, CA-10, CA-11, CA-12 y parte de CA-15. |
+| [PoC de generación](02-viabilidad-y-poc.md#última-comparación-de-generación) | Paráfrasis, abstención y discrepancias sobre pasajes fijados. Evidencia parcial para CA-06, CA-07 y CA-09. Queda por comprobar la detección de conflictos en el recorrido completo del producto. |
 
 ## Pendientes y siguiente decisión
 
@@ -84,8 +90,8 @@ A y B son **roles de prueba** para dos documentos distinguibles. Se podrán usar
 |---|---|
 | Fecha exacta de entrega | Pendiente del propietario. Permitirá ajustar hitos y margen de cierre. |
 | Rúbrica del profesor | Pendiente. Determinará ponderación, entregables académicos y si algún experimento pasa a ser obligatorio. |
-| Corpus académico | Pendiente. Quedan por seleccionar los documentos autorizados, volumen representativo, preguntas y pasajes anotados. |
-| Límites operativos y objetivos de calidad | Proponer tras medir la PoC y conocer el corpus. Incluye tamaño/páginas, contexto útil, latencia aceptable y umbrales de evaluación. El benchmark exploratorio del 8B es un punto de partida. |
-| Versiones de las dependencias | La [arquitectura aprobada](05-arquitectura.md) fija los componentes. Registrar las versiones efectivamente probadas y el archivo de bloqueo al preparar el entorno del MVP. |
+| Corpus académico de evaluación | La corrida exploratoria incluyó tres PDF. Quedan por fijar el conjunto definitivo, las preguntas y los pasajes de referencia. |
+| Límites operativos y objetivos de calidad | Calibrar los límites actuales de la [arquitectura](05-arquitectura.md) con el conjunto definitivo. La aceptación offline establece una referencia de latencia para los casos sintéticos. |
+| Comparación de recuperación con tablas | Medir si las filas y los encabezados extraídos por Docling mejoran los pasajes recuperados manteniendo iguales la segmentación, los embeddings y la búsqueda. |
 
-La [última comparación de generación](02-viabilidad-y-poc.md) aporta evidencia parcial sobre CA-06, CA-07 y CA-09 con pasajes fijados. La aceptación del producto completo requiere además la biblioteca, el visor, la persistencia y el recorrido web descritos arriba.
+Las dependencias del producto se fijan en [uv.lock](../uv.lock). Los informes de aceptación y extractores conservan las versiones y la configuración observadas en cada ejecución.

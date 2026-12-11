@@ -23,7 +23,7 @@ Usar HTML semántico, etiquetas y controles de teclado. Insertar el contenido do
 |---|---|---|
 | `tests/unit/` | Funciones con entradas en memoria. Sin procesos, archivos privados ni red. | Selección antes del top-k, rangos multipágina, dimensión inválida, ID fuera del contexto. |
 | `tests/integration/` | SQLite real en `tmp_path`, archivos sintéticos, API local en proceso y Ollama simulado. | Reabrir una biblioteca, reintentar una ingestión, simular una respuesta truncada y borrar durante una consulta. |
-| `tests/e2e/` | Ejecución explícita con `pytest.mark.e2e`, Windows, navegador y Ollama locales, biblioteca de prueba aislada. | Cargar, consultar, abrir página física, comprobar abstención y borrar sin Internet. |
+| [Aceptación en Windows](13-aceptacion-windows.md) | Script y comprobaciones en Edge, con Ollama local y una biblioteca de prueba aislada. | Cargar, consultar, abrir página física, comprobar abstención y borrar sin Internet. |
 
 Los archivos siguen `test_<comportamiento>.py`. Cada prueba describe una condición y un resultado observable. Por ejemplo, `test_deleted_source_is_excluded_during_generation` verifica CA-11. Referenciar el CA en la descripción de la prueba cuando corresponda. Separar preparación, acción y comprobación. Parametrizar variaciones de una misma regla y compartir fixtures solo cuando representen la misma situación.
 
@@ -44,10 +44,10 @@ ruff format --check src tests
 git diff --check
 ```
 
-Para una tarea concreta, empezar por el archivo afectado o usar `python -m pytest -q -k deleted_source` cuando exista ese caso. El comando habitual descubre unitarias e integración. Para la aceptación local, ejecutar explícitamente `python -m pytest -q -m e2e tests/e2e` con los recursos preparados. El propietario ejecuta los benchmarks de la PoC por separado.
+Para una tarea concreta, empezar por el archivo afectado o seleccionar el comportamiento con `-k`. Por ejemplo, `python -m pytest -q -k retirement` comprueba la invalidación de citas al retirar un documento. La aceptación con el navegador y los benchmarks de la PoC se ejecutan por separado. [Procedimiento de aceptación](13-aceptacion-windows.md)
 
 ## Cierre de un incremento
 
-Revisar el cambio y los archivos nuevos, indicar qué CA se cubrieron y qué quedó pendiente. Registrar el comando y el resultado real, incluidos los fallos. Si cambia una regla pública, actualizar el contrato y su prueba en el mismo incremento. Cuando se prepare el entorno con uv, versionar el archivo de bloqueo de las dependencias verificadas.
+Revisar el cambio y los archivos nuevos, indicar qué CA se cubrieron y qué quedó pendiente. Registrar el comando y el resultado real, incluidos los fallos. Si cambia una regla pública, actualizar el contrato y su prueba en el mismo incremento. Al actualizar dependencias, comprobar que el entorno se pueda preparar desde el archivo de bloqueo versionado. [uv.lock](../uv.lock)
 
 Documentar qué lógica implementa el proyecto, qué resuelven las bibliotecas o modelos preentrenados y cómo comprobar el resultado. Al incorporar un algoritmo, explicar sus entradas, decisiones, salidas y limitaciones junto al módulo o en su apartado de arquitectura. El propietario debe poder reproducir y defender la implementación con un ejemplo pequeño y sus pruebas.

@@ -133,9 +133,9 @@ Rutas bajo `/api/v1`. Los trabajos documentales son persistentes y las consultas
 | `POST /documents/{id}/index` | Encola la construcción o reconstrucción del índice. Devuelve 202 con el ID del documento y su trabajo. |
 | `POST /search` | Recibe `pregunta`, `documentos` y `top_k`. Devuelve pasajes ordenados con revisión, página, rango y similitud. SQLite filtra selección y revisiones listas compatibles antes del cálculo de similitud y el corte. Una selección incompleta o incompatible devuelve 409. |
 | `POST /queries` | Pregunta y lista de IDs. Devuelve 202 con ID de consulta una vez validada la selección. |
-| `GET /queries/{id}` | `en_cola`, `en_curso`, `finalizada` o `fallida`. El campo `resultado` contiene estado documental, respuesta y citas con ID, documento, revisión, página, rango y texto exacto. Las fuentes se revalidan al servir el resultado. |
+| `GET /queries/{id}` | `en_cola`, `en_curso`, `finalizada` o `fallida`. El campo `resultado` contiene estado documental, respuesta y citas con ID, documento, revisión, página, rango y texto exacto. Las fuentes se revalidan al servir el resultado. Si se registró telemetría, `metricas` contiene `tiempos_ms` por etapa y `contadores` numéricos. |
 
-Los errores llevan código estable, mensaje comprensible e ID de operación. Distinguir petición inválida, recurso inexistente o retirado, revisión incompatible y motor indisponible. Una pregunta con evidencia insuficiente es una consulta completada.
+Una consulta fallida devuelve `error` con `codigo` y `mensaje` cuando hay diagnóstico disponible. Los errores HTTP se indican mediante el estado HTTP y `detail`. Una pregunta con evidencia insuficiente es una consulta completada.
 
 El servidor mantiene en memoria hasta 32 consultas. Los resultados terminados caducan a los 20 minutos desde el envío y se pueden retirar antes para liberar un espacio. Los resultados de sesión se pierden al reiniciar.
 
@@ -143,23 +143,23 @@ El servidor mantiene en memoria hasta 32 consultas. Los resultados terminados ca
 
 | Incremento verificable | Criterios de salida |
 |---|---|
-| Arranque local, biblioteca, carga y extracción | Implementado. Se comprobó original, páginas, errores de entrada y diagnóstico. CA-01 a CA-03 tienen evidencia del flujo de extracción. La disponibilidad para consultar, los pasajes multipágina citados y el fallo durante generación se verificarán con RAG. |
-| Índice persistente, selección y reintento | Implementado para recuperación. Las pruebas de API con embeddings controlados comprueban el filtro A/B, la persistencia y el rechazo de vectores incompatibles o inválidos. CA-04, CA-05 y CA-12. La abstención y las citas de CA-04 se completan con generación. |
-| Consulta, citas y visor | Verificados con Ollama local la abstención para A y la respuesta `ZAFIRO-482` con cita a la página física 3 de B. B requirió un reintento por el límite de repetición. El recorrido web y el script se probaron además con Ollama simulado. La evaluación de paráfrasis y conflictos en el producto sigue pendiente. CA-06 a CA-10. |
-| Borrado y reintentos | Verificados la retirada durante una consulta, las citas previas, la persistencia del borrado, el reintento y los PDF con nombres iguales. Edge confirmó el retiro del visor y las citas. CA-11, CA-12 y parte de CA-16. |
-| Aceptación en Windows | Ejecutar el recorrido con Internet desconectado, medir el producto con el navegador abierto y completar los casos de seguridad documental. CA-13, CA-14 y CA-16. |
+| Arranque local, biblioteca, carga y extracción | Implementado. La aceptación comprobó el original y las páginas de los PDF sintéticos. Las pruebas de integración cubren errores de entrada y diagnóstico. CA-01 a CA-03. |
+| Índice persistente, selección y reintento | Implementado. Las pruebas de API con embeddings controlados comprueban el filtro A/B, la persistencia y el rechazo de vectores incompatibles o inválidos. La selección también se verificó con Ollama local. CA-04, CA-05 y CA-12. |
+| Consulta, citas y visor | Verificados con Ollama local la abstención sin citas para A y la respuesta `ZAFIRO-482` con cita a la página física 3 de B. Queda pendiente evaluar paráfrasis y conflictos en el recorrido completo del producto. |
+| Borrado y reintentos | Las pruebas de integración cubren el borrado durante una consulta y los reintentos. La aceptación confirmó que, al retirar B de la misma biblioteca, su original y representación dejaron de estar disponibles y su consulta previa se invalidó. A siguió disponible. CA-11, CA-12 y parte de CA-16. |
+| Aceptación en Windows | Aprobada con 10 comprobaciones y 7 consultas válidas. [Evidencia, mediciones y procedimiento](13-aceptacion-windows.md). CA-13, CA-14 y CA-16. |
 
-En el incremento de extracción, los estados son en cola, procesando, extraído y error. Los límites iniciales de 20 MiB y 200 páginas son valores provisionales. pypdf proporciona el texto por página y el código del proyecto asigna el orden, los bloques y sus rangos. La primera versión conserva el texto de títulos presente en la extracción. La reconstrucción de jerarquías complejas, OCR y la evaluación en PDF representativos quedan para las fases de representación avanzada.
+Los límites iniciales de 20 MiB y 200 páginas son provisionales. pypdf proporciona el texto por página y el código del proyecto asigna el orden, los bloques y sus rangos. El MVP conserva el texto de los títulos que aparecen en la extracción. La reconstrucción de jerarquías complejas y el OCR quedan para las fases de representación avanzada.
 
 Las pruebas de lógica cubren rangos, selección, presupuesto y validación. Las de integración usan SQLite real, archivos controlados y fallos simulados del motor. La aceptación final usa Ollama y el navegador reales. Registrar por separado falsos conflictos, conflictos omitidos y abstenciones indebidas. El paso a producción de una variante requiere revisar las regresiones por pregunta.
 
 ### Evolución posterior al MVP
 
-1. Comparar los extractores pypdf y Docling con el mismo corpus representativo. Medir fidelidad, páginas, orden de lectura, tablas, tiempo y recursos, y comprobar el efecto en la evidencia recuperada.
+1. La [primera comparación de pypdf y Docling](14-comparacion-extractores.md) midió tiempo, memoria y cobertura de texto en tres PDF reales e incluyó un cotejo de tablas. pypdf sigue como extractor del MVP. Queda por evaluar si la mejor preservación de algunas filas con Docling permite recuperar evidencia tabular con mayor precisión.
 2. Comparar texto plano, Markdown, XML jerárquico y contexto con metadatos derivados de los mismos bloques. Medir por separado el efecto de la serialización, la segmentación y la estrategia de recuperación.
 3. Comparar recuperación vectorial, FTS5/BM25 y fusión mediante RRF. Mantener documentos, fragmentos y preguntas equivalentes.
 4. Incorporar primero relaciones estructurales verificables. Evaluar después relaciones semánticas con procedencia y la expansión acotada de contexto. Medir el beneficio antes de promover una técnica al producto.
 
-**Decisiones pendientes.** Determinar los límites de páginas, tamaño, espera y contexto con el corpus acordado. La recuperación híbrida se evaluará sobre el mismo conjunto de fragmentos cuando el flujo base sea estable. La fecha exacta, la rúbrica y el corpus académico continúan abiertos.
+**Decisiones pendientes.** Determinar los límites de páginas, tamaño, espera y contexto con el corpus definitivo. Quedan por confirmar la fecha exacta, la rúbrica y el corpus académico con sus preguntas y pasajes de referencia.
 
 Referencias del proyecto: [requisitos y aceptación](03-requerimientos-y-reglas.md) y [evidencia de la PoC](02-viabilidad-y-poc.md).

@@ -2,6 +2,27 @@
 
 Este recorrido usa los modelos instalados, un servidor de loopback y una biblioteca temporal. Ejecutarlo en Windows PowerShell 5.1. Los resultados corresponden a PDF sintéticos y a las condiciones observadas en este equipo.
 
+## Resultado verificado
+
+**Aceptación offline aprobada el 10 de diciembre de 2026.** La repetición en Windows 11 con Edge y Ollama 0.40.21 obtuvo 10 de 10 comprobaciones y 7 de 7 consultas válidas con `qwen3:8b` y `qwen3-embedding:0.6b`. El informe original queda en `local/aceptacion-20261210-202826/resultado.json`.
+
+| Criterio | Evidencia |
+|---|---|
+| CA-13, recorrido offline | El operador confirmó carga, consulta, visor y borrado sin Internet. El muestreador observó Edge en las 40 muestras y no registró conexiones TCP fuera de loopback en los procesos observados. |
+| CA-14, rendimiento | Una consulta fría a B, cinco con generador residente y un control de seguridad sobre A. El informe conserva versiones, digests, tiempos individuales, contadores y recursos. |
+| CA-16, seguridad documental | Los originales con el mismo nombre conservaron bytes distintos. A mostró el marcado literal y produjo abstención sin citas. Las seis consultas a B dieron `ZAFIRO-482` con cita a la página física 3. |
+| CA-11, retirada | El trabajo de B terminó en `eliminado`, original y representación devolvieron HTTP 404, la consulta anterior quedó invalidada y A siguió disponible. |
+
+| Medida | Resultado |
+|---|---:|
+| Primera consulta fría a B | 24,29 s, con dos intentos de generación |
+| B con generador residente, cinco consultas | p50 1,78 s, p95 4,56 s |
+| B con ambos modelos residentes, cuatro consultas | mediana 1,78 s |
+| Generación con ambos modelos residentes | mediana 1,62 s |
+| Picos observados del sistema | 14,75 GiB RAM, 7,48 GiB VRAM dedicada y 0,99 GiB compartida |
+
+La consulta de 4,56 s incluyó 2,80 s de recarga del modelo de embeddings. Con cinco observaciones, el p95 coincide con el máximo. El ensayo verifica el recorrido y el aislamiento en estos casos sintéticos. La fidelidad sobre documentos reales se evalúa por separado. [Comparación de extractores](14-comparacion-extractores.md)
+
 ## Preparación y desconexión
 
 1. Antes de desconectar Internet, comprueba que existen `.venv` y los modelos `qwen3:8b` y `qwen3-embedding:0.6b` con `ollama list`. Si necesitas preparar el entorno, usa `uv sync --locked --python 3.13` desde la raíz. Deja Ollama abierto.
