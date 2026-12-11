@@ -60,6 +60,7 @@ El script prepara los dos PDF sintéticos y pregunta por la clave. A debe produc
 
 ## Documentación vigente
 
+- [Aceptación en Windows sin Internet y con mediciones](docs/13-aceptacion-windows.md)
 - [Requisitos y 16 escenarios de aceptación](docs/03-requerimientos-y-reglas.md)
 - [Arquitectura, almacenamiento y contrato HTTP](docs/05-arquitectura.md)
 - [Estándares de código y pruebas](docs/12-estandares.md)

@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from consulta_documental.consultas.metrics import QueryMetrics
 from consulta_documental.consultas.retrieval import search
 from consulta_documental.infraestructura import ollama
 from consulta_documental.infraestructura.library import IndexConflict, Library
@@ -93,11 +94,11 @@ def validate_answer(raw: str, sent: dict[str, dict]) -> Answer:
         raise ollama.GenerationError(
             "La respuesta del modelo no respeta el formato requerido."
         ) from exc
+    if proposed.estado == "insuficiente":
+        return Answer(estado="insuficiente", respuesta=ABSTENTION, citas=[])
     if not proposed.respuesta.strip():
         raise ollama.GenerationError("El modelo devolvió una respuesta vacía.")
-    if proposed.estado == "insuficiente" and not proposed.citas:
-        return Answer(estado="insuficiente", respuesta=ABSTENTION, citas=[])
-    if proposed.estado == "insuficiente" or not proposed.citas:
+    if not proposed.citas:
         raise ollama.GenerationError("El estado de la respuesta y sus citas son incompatibles.")
 
     citations = []
@@ -133,15 +134,24 @@ def validate_answer(raw: str, sent: dict[str, dict]) -> Answer:
     return Answer(estado=proposed.estado, respuesta=proposed.respuesta, citas=citations)
 
 
-def generate_answer(library: Library, scope: dict[str, str], question: str) -> Answer:
-    check_scope(library, scope)
-    hits = search(library, tuple(scope), question, TOP_K)
-    if any(scope.get(hit["documento_id"]) != hit["revision_id"] for hit in hits):
-        raise IndexConflict("La evidencia no pertenece a las revisiones de la consulta.")
-    if not hits:
+def generate_answer(
+    library: Library, scope: dict[str, str], question: str, metrics: QueryMetrics | None = None
+) -> Answer:
+    metrics = metrics or QueryMetrics()
+    metrics.start()
+    with metrics.phase("procesamiento"):
         check_scope(library, scope)
-        return Answer(estado="insuficiente", respuesta=ABSTENTION, citas=[])
-    prompt, sent = build_context(question, hits)
-    result = validate_answer(ollama.chat(SYSTEM, prompt, ModelAnswer.model_json_schema()), sent)
-    check_scope(library, scope)
-    return result
+        hits = search(library, tuple(scope), question, TOP_K, metrics)
+        if any(scope.get(hit["documento_id"]) != hit["revision_id"] for hit in hits):
+            raise IndexConflict("La evidencia no pertenece a las revisiones de la consulta.")
+        if not hits:
+            check_scope(library, scope)
+            return Answer(estado="insuficiente", respuesta=ABSTENTION, citas=[])
+        with metrics.phase("contexto"):
+            prompt, sent = build_context(question, hits)
+        with metrics.phase("generacion"):
+            raw = ollama.chat(SYSTEM, prompt, ModelAnswer.model_json_schema(), usage=metrics.usage)
+        with metrics.phase("validacion"):
+            result = validate_answer(raw, sent)
+            check_scope(library, scope)
+        return result

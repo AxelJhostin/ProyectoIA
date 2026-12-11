@@ -34,7 +34,7 @@ class GenerationError(RuntimeError):
     pass
 
 
-def chat(system: str, prompt: str, schema: dict) -> str:
+def chat(system: str, prompt: str, schema: dict, *, usage: dict[str, int] | None = None) -> str:
     payload = {
         "model": GENERATION_MODEL,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
@@ -49,10 +49,14 @@ def chat(system: str, prompt: str, schema: dict) -> str:
             "seed": 42,
         },
     }
+    if usage is not None:
+        usage["intentos_generacion"] = 1
     try:
         result = request_chat(payload)
     except RepeatedTokens:
         payload["options"]["repeat_penalty"] = REPEAT_PENALTY_ON_RETRY
+        if usage is not None:
+            usage["intentos_generacion"] = 2
         try:
             result = request_chat(payload)
         except RepeatedTokens as exc:
@@ -62,6 +66,15 @@ def chat(system: str, prompt: str, schema: dict) -> str:
             ) from exc
     if not isinstance(result, dict) or result.get("model") != GENERATION_MODEL:
         raise GenerationError("Ollama devolvió una respuesta de un modelo distinto del solicitado.")
+    copy_counters(
+        result,
+        usage,
+        {
+            "prompt_eval_count": "tokens_entrada_generacion",
+            "eval_count": "tokens_salida_generacion",
+            "load_duration": "carga_generacion_ns",
+        },
+    )
     if result.get("done") is not True or result.get("done_reason") != "stop":
         raise GenerationError("El modelo no completó la respuesta.")
     message = result.get("message")
@@ -114,7 +127,12 @@ def embedding_profile() -> EmbeddingProfile:
     return EmbeddingProfile(EMBEDDING_MODEL, digest)
 
 
-def embed(texts: list[str], profile: EmbeddingProfile) -> list[tuple[float, ...]]:
+def embed(
+    texts: list[str],
+    profile: EmbeddingProfile,
+    *,
+    usage: dict[str, int] | None = None,
+) -> list[tuple[float, ...]]:
     payload = {
         "model": profile.model,
         "input": texts,
@@ -137,7 +155,20 @@ def embed(texts: list[str], profile: EmbeddingProfile) -> list[tuple[float, ...]
     raw = data.get("embeddings")
     if not isinstance(raw, list) or len(raw) != len(texts):
         raise ValueError("Ollama devolvió un lote de embeddings incompleto.")
+    copy_counters(
+        data,
+        usage,
+        {"prompt_eval_count": "tokens_embedding", "load_duration": "carga_embedding_ns"},
+    )
     return [normalize(vector) for vector in raw]
+
+
+def copy_counters(data: dict, usage: dict[str, int] | None, fields: dict[str, str]) -> None:
+    if usage is not None:
+        for field, name in fields.items():
+            value = data.get(field)
+            if type(value) is int and value >= 0:
+                usage[name] = value
 
 
 def diagnose() -> dict:

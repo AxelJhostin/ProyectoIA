@@ -22,6 +22,7 @@ from starlette.datastructures import UploadFile
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from consulta_documental.consultas.answers import Answer, check_scope, generate_answer
+from consulta_documental.consultas.metrics import QueryMetrics
 from consulta_documental.consultas.retrieval import index_document, search
 from consulta_documental.documentos.extraction import InvalidPdf, extract_pages, to_markdown
 from consulta_documental.infraestructura import ollama
@@ -102,10 +103,16 @@ class QueryProblem(BaseModel):
     mensaje: str
 
 
+class QueryTelemetry(BaseModel):
+    tiempos_ms: dict[str, float]
+    contadores: dict[str, int]
+
+
 class QueryStatus(BaseModel):
     estado: Literal["en_cola", "en_curso", "finalizada", "fallida"]
     resultado: Answer | None = None
     error: QueryProblem | None = None
+    metricas: QueryTelemetry | None = None
 
 
 @dataclass
@@ -113,6 +120,7 @@ class QueryJob:
     scope: dict[str, str]
     future: Future[Answer]
     submitted: float
+    metrics: QueryMetrics
 
     def expired(self, now: float) -> bool:
         return self.future.done() and now - self.submitted >= QUERY_TTL
@@ -303,8 +311,9 @@ def create_app(
                 raise HTTPException(503, "La cola de consultas está llena. Inténtalo más tarde.")
             del queries[completed]
         identifier = uuid4().hex
-        future = app.state.worker.submit(generate_answer, library, scope, query.pregunta)
-        queries[identifier] = QueryJob(scope, future, now)
+        metrics = QueryMetrics(submitted=now)
+        future = app.state.worker.submit(generate_answer, library, scope, query.pregunta, metrics)
+        queries[identifier] = QueryJob(scope, future, now, metrics)
         return {"consulta_id": identifier}
 
     @app.get(
@@ -339,8 +348,20 @@ def create_app(
                 codigo="consulta", mensaje="No se pudo completar la consulta local."
             )
         else:
-            return QueryStatus(estado="finalizada", resultado=result)
-        return QueryStatus(estado="fallida", error=issue)
+            return QueryStatus(
+                estado="finalizada",
+                resultado=result,
+                metricas=QueryTelemetry(tiempos_ms=job.metrics.ms, contadores=job.metrics.usage),
+            )
+        telemetry = (
+            QueryTelemetry(
+                tiempos_ms=job.metrics.ms,
+                contadores=job.metrics.usage,
+            )
+            if job.future.done()
+            else None
+        )
+        return QueryStatus(estado="fallida", error=issue, metricas=telemetry)
 
     @app.get("/api/v1/documents/{identifier}/original")
     def original(identifier: str):

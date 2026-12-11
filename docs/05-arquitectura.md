@@ -111,7 +111,7 @@ sequenceDiagram
 |---|---|
 | `respuesta` | Al menos una cita verificable. Mostrar la respuesta y acceso directo a todos los pasajes citados. |
 | `conflicto` | Mostrar las afirmaciones incompatibles atribuidas a sus fuentes. Exigir al menos dos pasajes distintos. La relevancia para el mismo atributo y condiciones se evalúa con casos anotados. |
-| `insuficiente` | La evidencia seleccionada no permite responder. Usar un mensaje de abstención sin datos inventados y una colección de citas vacía. |
+| `insuficiente` | La evidencia seleccionada no permite responder. La aplicación usa su mensaje fijo de abstención y una lista de citas vacía, incluso si el modelo adjuntó texto o citas a ese estado. |
 | Error técnico | Motor ausente, salida truncada, cita inválida o revisión retirada. Ocultar la respuesta inválida, explicar el motivo y permitir reintento cuando corresponda. |
 
 **Límite demostrado.** El validador puede verificar que la cita se corresponde con el pasaje enviado. La pertinencia semántica y la detección de desacuerdo siguen siendo falibles. El usuario debe poder contrastar los fragmentos por fuente aunque el estado calculado sea incorrecto. Comprobar la literalidad del extracto y conservar por separado un eventual valor normalizado evita que «9» frente a «nueve» invalide una cita fiel. El MVP no necesita extraer un campo numérico adicional para cada respuesta.

@@ -5,6 +5,7 @@ import logging
 import sqlite3
 from itertools import batched
 
+from consulta_documental.consultas.metrics import QueryMetrics
 from consulta_documental.consultas.vectors import encode
 from consulta_documental.documentos.segmentation import segment
 from consulta_documental.infraestructura import ollama
@@ -41,13 +42,23 @@ def index_document(library: Library, document: sqlite3.Row) -> None:
         )
 
 
-def search(library: Library, ids: tuple[str, ...], question: str, top_k: int) -> list[dict]:
-    library.search_scope(ids)
-    profile = ollama.embedding_profile()
-    scope = library.search_scope(ids, profile)
-    (query,) = ollama.embed([ollama.QUERY_PREFIX + question], profile)
-    if ollama.embedding_profile() != profile:
-        raise IndexConflict(
-            "El modelo de embeddings cambió durante la búsqueda. Inténtalo de nuevo."
-        )
-    return library.top_fragments(scope, profile, query, top_k)
+def search(
+    library: Library,
+    ids: tuple[str, ...],
+    question: str,
+    top_k: int,
+    metrics: QueryMetrics | None = None,
+) -> list[dict]:
+    metrics = metrics or QueryMetrics()
+    with metrics.phase("preparar_indice"):
+        library.search_scope(ids)
+        profile = ollama.embedding_profile()
+        scope = library.search_scope(ids, profile)
+    with metrics.phase("embedding"):
+        (query,) = ollama.embed([ollama.QUERY_PREFIX + question], profile, usage=metrics.usage)
+    with metrics.phase("recuperacion"):
+        if ollama.embedding_profile() != profile:
+            raise IndexConflict(
+                "El modelo de embeddings cambió durante la búsqueda. Inténtalo de nuevo."
+            )
+        return library.top_fragments(scope, profile, query, top_k)

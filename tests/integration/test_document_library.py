@@ -195,7 +195,7 @@ def fake_embeddings(monkeypatch):
                         [1, 0] if ("ZAFIRO" in text or text.startswith("Instruct:")) else [0, 1]
                     )
                     vectors.append(first_two + [0] * (DIMENSIONS - 2))
-            result = {"model": model, "embeddings": vectors}
+            result = {"model": model, "embeddings": vectors, "prompt_eval_count": 12}
         return io.BytesIO(json.dumps(result).encode("utf-8"))
 
     monkeypatch.setattr(api.ollama.OPENER, "open", open_local)
@@ -314,6 +314,8 @@ def model_response(state, answer, cites, done_reason="stop"):
         "model": "qwen3:8b",
         "done": True,
         "done_reason": done_reason,
+        "prompt_eval_count": 180,
+        "eval_count": 35,
         "message": {"content": json.dumps({"estado": state, "respuesta": answer, "citas": cites})},
     }
 
@@ -332,7 +334,13 @@ def test_selected_a_abstains_and_selected_b_cites_physical_page_three(tmp_path, 
         sources = [source for source in prompt["fuentes"] if QUOTE in source["texto"]]
         if doc == "A":
             assert sources == []
-            return model_response("insuficiente", "Falta el dato.", [])
+            return model_response(
+                "insuficiente",
+                "Falta el dato. Consulta otro PDF.",
+                [
+                    {"id": prompt["fuentes"][0]["id"], "texto": "Consulta otro PDF."},
+                ],
+            )
         assert len(sources) == 1
         return model_response(
             "respuesta",
@@ -350,7 +358,8 @@ def test_selected_a_abstains_and_selected_b_cites_physical_page_three(tmp_path, 
         assert missing["estado"] == "insuficiente" and missing["citas"] == []
         assert "ZAFIRO-482" not in missing["respuesta"]
         path = query_path(http, b)
-        result = wait_for_query(http, path)["resultado"]
+        completed = wait_for_query(http, path)
+        result = completed["resultado"]
         assert result["estado"] == "respuesta" and "ZAFIRO-482" in result["respuesta"]
         (quote,) = result["citas"]
         assert (quote["documento_id"], quote["pagina"], quote["texto"]) == (b, 3, QUOTE)
@@ -360,6 +369,24 @@ def test_selected_a_abstains_and_selected_b_cites_physical_page_three(tmp_path, 
         start = block["start_offset"]
         assert block["text"][quote["inicio"] - start : quote["fin"] - start] == QUOTE
         assert http.get(f"{URL}/{b}/original").content == SECOND
+        metrics = completed["metricas"]
+        assert set(metrics["tiempos_ms"]) == {
+            "cola",
+            "procesamiento",
+            "preparar_indice",
+            "embedding",
+            "recuperacion",
+            "contexto",
+            "generacion",
+            "validacion",
+        }
+        assert all(value >= 0 for value in metrics["tiempos_ms"].values())
+        assert metrics["contadores"] == {
+            "tokens_embedding": 12,
+            "intentos_generacion": 1,
+            "tokens_entrada_generacion": 180,
+            "tokens_salida_generacion": 35,
+        }
 
         with sqlite3.connect(tmp_path / "biblioteca.sqlite3") as db:
             db.execute("UPDATE documents SET state='indexando' WHERE id=?", (b,))
