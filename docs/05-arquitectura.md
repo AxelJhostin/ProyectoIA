@@ -156,7 +156,7 @@ Las pruebas de lógica cubren rangos, selección, presupuesto y validación. Las
 ### Evolución posterior al MVP
 
 1. La [primera comparación de pypdf y Docling](14-comparacion-extractores.md) midió tiempo, memoria y cobertura de texto en tres PDF reales e incluyó un cotejo de tablas. pypdf sigue como extractor del MVP. Queda por evaluar si la mejor preservación de algunas filas con Docling permite recuperar evidencia tabular con mayor precisión.
-2. Comparar texto plano, Markdown, XML jerárquico y contexto con metadatos derivados de los mismos bloques. Medir por separado el efecto de la serialización, la segmentación y la estrategia de recuperación.
+2. Comparar el JSON actual con texto plano, Markdown, XML y JSON con metadatos usando los mismos pasajes. Ya están disponibles los [dos ensayos de evidencia y contexto](15-evidencia-y-formatos.md), con cobertura y tamaños preliminares. Queda por medir el ranking y la calidad de las respuestas con Ollama.
 3. Comparar recuperación vectorial, FTS5/BM25 y fusión mediante RRF. Mantener documentos, fragmentos y preguntas equivalentes.
 4. Incorporar primero relaciones estructurales verificables. Evaluar después relaciones semánticas con procedencia y la expansión acotada de contexto. Medir el beneficio antes de promover una técnica al producto.
 
