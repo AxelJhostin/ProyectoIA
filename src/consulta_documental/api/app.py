@@ -25,6 +25,7 @@ from consulta_documental.consultas.answers import Answer, check_scope, generate_
 from consulta_documental.consultas.metrics import QueryMetrics
 from consulta_documental.consultas.retrieval import index_document, search
 from consulta_documental.documentos.extraction import InvalidPdf, extract_pages, to_markdown
+from consulta_documental.documentos.provenance import SourceRange
 from consulta_documental.infraestructura import ollama
 from consulta_documental.infraestructura.library import (
     UNAVAILABLE_STATES,
@@ -91,6 +92,7 @@ class SearchHit(BaseModel):
     inicio: int
     fin: int
     texto: str
+    rangos: list[SourceRange]
     similitud: float
 
 
@@ -161,10 +163,19 @@ def delete_document(library: Library, document: str) -> None:
 
 
 def create_app(
-    data_dir: Path | None = None, *, max_bytes: int = 20 * 1024**2, max_pages: int = 200
+    data_dir: Path | None = None,
+    *,
+    max_bytes: int = 20 * 1024**2,
+    max_pages: int = 200,
+    compact_pages: bool | None = None,
 ) -> FastAPI:
     default_dir = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "ConsultaDocumental"
-    library = Library(data_dir or Path(os.environ.get("CONSULTA_DATA_DIR", default_dir)))
+    if compact_pages is None:
+        compact_pages = os.environ.get("CONSULTA_COMPACTAR_PAGINAS") == "1"
+    library = Library(
+        data_dir or Path(os.environ.get("CONSULTA_DATA_DIR", default_dir)),
+        compact_pages=compact_pages,
+    )
     queries: dict[str, QueryJob] = {}
 
     @asynccontextmanager

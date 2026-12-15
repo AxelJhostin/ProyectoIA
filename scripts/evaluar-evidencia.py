@@ -4,10 +4,14 @@ import argparse
 import hashlib
 import json
 import re
+import sqlite3
 import sys
+from collections import defaultdict
+from contextlib import ExitStack, closing
 from dataclasses import asdict
 from itertools import batched
 from pathlib import Path
+from statistics import median
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -20,6 +24,13 @@ from consulta_documental.infraestructura import ollama  # noqa: E402
 
 EXPORTS = {"pypdf": "txt", "docling": "md"}
 TOP_K = 2
+RRF_DEPTH = 20
+RRF_CONSTANT = 60
+METHODS = ("vectorial", "bm25", "rrf")
+STOP_WORDS = frozenset(
+    "a al con cuál cuáles cuánto cuánta cuántos cuántas de del el en es fue la las "
+    "le lo los o para por qué que se sin su sus un una y".split()
+)
 
 
 def read_json(path):
@@ -61,10 +72,10 @@ def load_exports(run, documents, engine, compact):
     return pages, fragments
 
 
-def evaluate_case(case, pages, fragments, index, query):
+def coverage(case, pages, fragments):
     terms = case["terminos"]
     reference = case["documento"]
-    result = {
+    return {
         "id": case["id"],
         "grupo": case["grupo"],
         "pagina_contiene_terminos": has_terms(pages[reference][case["pagina"]], terms),
@@ -74,18 +85,20 @@ def evaluate_case(case, pages, fragments, index, query):
             if fragment.page_number == case["pagina"]
         ),
     }
-    if query is None:
-        return result
-    start = perf_counter()
-    ranked = sorted(
+
+
+def vector_ranking(selected, fragments, index, query):
+    return sorted(
         (
             (score(query, vector), doc, fragment)
-            for doc in case["seleccion"]
+            for doc in selected
             for fragment, vector in zip(fragments[doc], index[doc], strict=True)
         ),
         key=lambda item: (-item[0], item[1], item[2].ordinal),
     )
-    result["ranking_ms"] = round((perf_counter() - start) * 1000, 3)
+
+
+def evaluate_ranking(case, ranked, ms, score_key):
     hits = [
         {
             "documento": doc,
@@ -93,25 +106,108 @@ def evaluate_case(case, pages, fragments, index, query):
             "fragmento": fragment.ordinal,
             "inicio": fragment.start_offset,
             "fin": fragment.end_offset,
-            "similitud": round(similarity, 6),
+            score_key: round(value, 6),
             "contiene_referencia": is_reference(case, doc, fragment.page_number)
-            and has_terms(fragment.text, terms),
+            and has_terms(fragment.text, case["terminos"]),
         }
-        for similarity, doc, fragment in ranked
+        for value, doc, fragment in ranked
     ]
-    result["rango_pagina"] = next(
-        (
-            rank
-            for rank, hit in enumerate(hits, 1)
-            if is_reference(case, hit["documento"], hit["pagina"])
+    return {
+        "ranking_ms": round(ms, 3),
+        "rango_pagina": next(
+            (
+                rank
+                for rank, hit in enumerate(hits, 1)
+                if is_reference(case, hit["documento"], hit["pagina"])
+            ),
+            None,
         ),
-        None,
-    )
-    result["rango_evidencia"] = next(
-        (rank for rank, hit in enumerate(hits, 1) if hit["contiene_referencia"]), None
-    )
-    result["top_k"] = hits[:TOP_K]
+        "rango_evidencia": next(
+            (rank for rank, hit in enumerate(hits, 1) if hit["contiene_referencia"]), None
+        ),
+        "top_k": hits[:TOP_K],
+    }
+
+
+def evaluate_case(case, pages, fragments, index, query):
+    result = coverage(case, pages, fragments)
+    if query is not None:
+        start = perf_counter()
+        ranking = vector_ranking(case["seleccion"], fragments, index, query)
+        result.update(evaluate_ranking(case, ranking, (perf_counter() - start) * 1000, "similitud"))
     return result
+
+
+def prepare_fts(database, selected, fragments):
+    # Corpus statistics and candidates both use only the selected documents.
+    database.execute("CREATE VIRTUAL TABLE lexical USING fts5(text, tokenize='unicode61')")
+    entries = [(doc, part) for doc in selected for part in fragments[doc]]
+    database.executemany(
+        "INSERT INTO lexical(rowid, text) VALUES (?, ?)",
+        ((rowid, part.text) for rowid, (_, part) in enumerate(entries, 1)),
+    )
+    return entries
+
+
+def lexical_ranking(database, entries, question):
+    words = dict.fromkeys(re.findall(r"[^\W_]+", question.lower()))
+    expression = " OR ".join(f'"{term}"' for term in words if term not in STOP_WORDS)
+    if not expression:
+        return []
+    matches = database.execute(
+        "SELECT rowid, bm25(lexical) FROM lexical WHERE lexical MATCH ? ORDER BY 2, rowid",
+        (expression,),
+    )
+    return [(bm25, *entries[rowid - 1]) for rowid, bm25 in matches]
+
+
+def fuse_rankings(*rankings):
+    weights = defaultdict(float)
+    for ranking in rankings:
+        for rank, (_, doc, fragment) in enumerate(ranking[:RRF_DEPTH], 1):
+            weights[doc, fragment] += 1 / (RRF_CONSTANT + rank)
+    return sorted(
+        ((value, doc, fragment) for (doc, fragment), value in weights.items()),
+        key=lambda item: (-item[0], item[1], item[2].ordinal),
+    )
+
+
+def hybrid_rows(cases, queries, pages, fragments, index):
+    rows = {method: [] for method in METHODS}
+    scopes = {}
+    with ExitStack() as resources:
+        for case, (query, embedding_ms) in zip(cases, queries, strict=True):
+            selected = tuple(sorted(case["seleccion"]))
+            if selected not in scopes:
+                database = resources.enter_context(closing(sqlite3.connect(":memory:")))
+                scopes[selected] = database, prepare_fts(database, selected, fragments)
+            database, entries = scopes[selected]
+            base = coverage(case, pages, fragments)
+
+            start = perf_counter()
+            vector = vector_ranking(selected, fragments, index, query)
+            vector_ms = (perf_counter() - start) * 1000
+            start = perf_counter()
+            lexical = lexical_ranking(database, entries, case["pregunta"])
+            lexical_ms = (perf_counter() - start) * 1000
+            start = perf_counter()
+            fused = fuse_rankings(vector, lexical)
+            hybrid_ms = vector_ms + lexical_ms + (perf_counter() - start) * 1000
+
+            for method, ranking, elapsed, embed_ms in (
+                ("vectorial", vector, vector_ms, embedding_ms),
+                ("bm25", lexical, lexical_ms, 0.0),
+                ("rrf", fused, hybrid_ms, embedding_ms),
+            ):
+                rows[method].append(
+                    {
+                        **base,
+                        **evaluate_ranking(case, ranking, elapsed, "puntuacion"),
+                        "embedding_ms": round(embed_ms, 3),
+                        "consulta_ms": round(elapsed + embed_ms, 3),
+                    }
+                )
+    return rows
 
 
 def embed_fragments(fragments, profile, cache):
@@ -139,7 +235,24 @@ def summarize(rows, use_ollama):
             result[f"{key}_top_1"] = ranks.count(1)
             result[f"{key}_top_2"] = sum(rank in (1, 2) for rank in ranks)
             result[f"{key}_mrr"] = round(sum(1 / rank for rank in ranks if rank) / len(ranks), 4)
+    if "consulta_ms" in rows[0]:
+        result["mediana_ranking_ms"] = round(median(row["ranking_ms"] for row in rows), 3)
+        result["mediana_consulta_ms"] = round(median(row["consulta_ms"] for row in rows), 3)
     return result
+
+
+def report_variant(engine, compact, fragments, rows, use_ollama):
+    return {
+        "motor": engine,
+        "segmentacion": "pagina_compactada" if compact else "bloques_de_exportacion",
+        "fragmentos": sum(map(len, fragments.values())),
+        "total": summarize(rows, use_ollama),
+        "grupos": {
+            group: summarize([row for row in rows if row["grupo"] == group], use_ollama)
+            for group in sorted({row["grupo"] for row in rows})
+        },
+        "casos": rows,
+    }
 
 
 def main():
@@ -147,7 +260,11 @@ def main():
     parser.add_argument("--extraccion", type=Path, required=True)
     parser.add_argument("--casos", type=Path, required=True)
     parser.add_argument("--salida", type=Path, required=True)
-    parser.add_argument("--ollama", action="store_true", help="Ejecuta la recuperación vectorial.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--ollama", action="store_true", help="Ejecuta la recuperación vectorial.")
+    modes.add_argument(
+        "--hibrida", action="store_true", help="Compara vectores de Ollama, BM25 y RRF con pypdf."
+    )
     args = parser.parse_args()
 
     manifest = read_json(args.extraccion / "manifest.json")
@@ -173,48 +290,53 @@ def main():
         ):
             raise ValueError(f"Referencia o selección inválida en {case['id']}.")
 
-    profile = ollama.embedding_profile() if args.ollama else None
+    profile = ollama.embedding_profile() if args.ollama or args.hibrida else None
     queries = [None] * len(cases)
-    if profile:
+    if args.hibrida:
+        # Discard the warm-up so cold loading does not enter the comparison.
+        ollama.embed(["Calentamiento del ensayo"], profile)
+        queries = []
+        for case in cases:
+            start = perf_counter()
+            (query,) = ollama.embed([ollama.QUERY_PREFIX + case["pregunta"]], profile)
+            queries.append((query, (perf_counter() - start) * 1000))
+    elif profile:
         queries = ollama.embed([ollama.QUERY_PREFIX + case["pregunta"] for case in cases], profile)
 
     variants = []
     cache = {}
-    for engine in EXPORTS:
+    for engine in ("pypdf",) if args.hibrida else EXPORTS:
         for compact in (False, True):
             pages, fragments = load_exports(args.extraccion, documents, engine, compact)
             index = embed_fragments(fragments, profile, cache) if profile else {}
-            rows = [
-                evaluate_case(case, pages, fragments, index, query)
-                for case, query in zip(cases, queries, strict=True)
-            ]
-            groups = sorted({row["grupo"] for row in rows})
-            variant = {
-                "motor": engine,
-                "segmentacion": "pagina_compactada" if compact else "bloques_de_exportacion",
-                "fragmentos": sum(map(len, fragments.values())),
-                "total": summarize(rows, bool(profile)),
-                "grupos": {
-                    group: summarize([r for r in rows if r["grupo"] == group], bool(profile))
-                    for group in groups
-                },
-                "casos": rows,
-            }
-            variants.append(variant)
-            print(
-                f"{engine} | {variant['segmentacion']} | {variant['total']}",
-                flush=True,
-            )
+            if args.hibrida:
+                for method, rows in hybrid_rows(cases, queries, pages, fragments, index).items():
+                    variant = report_variant(engine, compact, fragments, rows, True)
+                    variants.append({"metodo": method, **variant})
+                    print(f"{variant['segmentacion']} | {method} | {variant['total']}", flush=True)
+            else:
+                rows = [
+                    evaluate_case(case, pages, fragments, index, query)
+                    for case, query in zip(cases, queries, strict=True)
+                ]
+                variant = report_variant(engine, compact, fragments, rows, bool(profile))
+                variants.append(variant)
+                print(f"{engine} | {variant['segmentacion']} | {variant['total']}", flush=True)
     if profile and ollama.embedding_profile() != profile:
         raise ValueError("El modelo de embeddings cambió durante el ensayo.")
     report = {
-        "modo": "vectorial" if profile else "cobertura",
+        "modo": "hibrida" if args.hibrida else ("vectorial" if profile else "cobertura"),
         "modelo": asdict(profile) if profile else None,
         "top_k": TOP_K,
         "sha256_casos": hashlib.sha256(args.casos.read_bytes()).hexdigest(),
         "sha256_pdf": hashes,
         "variantes": variants,
     }
+    if args.hibrida:
+        report.update(
+            sqlite=sqlite3.sqlite_version,
+            rrf={"profundidad_por_ranking": RRF_DEPTH, "constante": RRF_CONSTANT},
+        )
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     with args.salida.open("x", encoding="utf-8") as output:
         json.dump(report, output, ensure_ascii=False, indent=2)

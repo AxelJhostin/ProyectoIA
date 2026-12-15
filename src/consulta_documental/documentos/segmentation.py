@@ -19,6 +19,27 @@ class Fragment:
     text: str
 
 
+def segment_compact_pages(pages: list[dict]) -> list[Fragment]:
+    return segment(
+        [
+            {
+                "number": page["number"],
+                "blocks": [
+                    {
+                        "id": blocks[0]["id"],
+                        "start_offset": 0,
+                        "text": " ".join(
+                            word for block in blocks for word in block["text"].split()
+                        ),
+                    }
+                ],
+            }
+            for page in pages
+            if (blocks := page["blocks"])
+        ]
+    )
+
+
 def segment(pages: list[dict], max_chars: int = MAX_CHARS) -> list[Fragment]:
     if max_chars < 1:
         raise ValueError("El límite del fragmento debe ser positivo.")

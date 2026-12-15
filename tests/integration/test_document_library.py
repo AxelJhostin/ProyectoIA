@@ -14,6 +14,7 @@ from pypdf import PdfWriter
 from consulta_documental.api import app as api
 from consulta_documental.consultas import retrieval
 from consulta_documental.consultas.vectors import DIMENSIONS
+from consulta_documental.documentos.extraction import page_blocks
 
 ORIGINAL = (Path(__file__).resolve().parents[2] / "poc/pdf/circular-A.pdf").read_bytes()
 SECOND = (Path(__file__).resolve().parents[2] / "poc/pdf/circular-B.pdf").read_bytes()
@@ -220,8 +221,10 @@ def test_top_k_applies_selection_before_ranking_and_survives_restart(tmp_path, f
         b = wait_for_job(http, upload(http, SECOND))["id"]
         assert find(http, a).status_code == 409
         assert not fake_embeddings["requests"]
+        assert wait_for_job(http, http.post(f"{URL}/{a}/index"))["estado"] == "listo"
+    with client(api.create_app(tmp_path, compact_pages=True)) as http:
+        assert wait_for_job(http, http.post(f"{URL}/{b}/index"))["estado"] == "listo"
         for doc in (a, b):
-            assert wait_for_job(http, http.post(f"{URL}/{doc}/index"))["estado"] == "listo"
             assert http.get(f"{URL}/{doc}/representation").status_code == 200
 
     with client(api.create_app(tmp_path)) as http:
@@ -318,6 +321,47 @@ def model_response(state, answer, cites, done_reason="stop"):
         "eval_count": 35,
         "message": {"content": json.dumps({"estado": state, "respuesta": answer, "citas": cites})},
     }
+
+
+def test_compact_citation_projects_a_partial_quote_across_original_blocks(
+    tmp_path, fake_embeddings, monkeypatch
+):
+    original_page = "Folio 81\n\n  La clave de   devolución\n\n es ZAFIRO-482. Vence en julio."
+    excerpt = "clave de devolución es ZAFIRO-482."
+
+    def extract(_path, revision, _limit):
+        return [page_blocks("", revision, i) for i in (1, 2)] + [
+            page_blocks(original_page, revision, 3)
+        ]
+
+    def chat(body):
+        (source,) = json.loads(body["messages"][1]["content"])["fuentes"]
+        assert source["texto"] == " ".join(original_page.split())
+        return model_response(
+            "respuesta", "La clave es ZAFIRO-482.", [{"id": source["id"], "texto": excerpt}]
+        )
+
+    monkeypatch.setattr(api, "extract_pages", extract)
+    fake_embeddings["chat"] = chat
+    with client(api.create_app(tmp_path, compact_pages=True)) as http:
+        document = indexed_pdf(http, SECOND, "Circular compactada.pdf")
+        path = query_path(http, document)
+        completed = wait_for_query(http, path)
+        (quote,) = completed["resultado"]["citas"]
+        assert (quote["documento_id"], quote["pagina"], quote["texto"]) == (document, 3, excerpt)
+        blocks = http.get(f"{URL}/{document}/representation").json()["pages"][2]["blocks"]
+        assert [item["bloque_id"] for item in quote["rangos"]] == [b["id"] for b in blocks[1:]]
+        assert [item["texto"] for item in quote["rangos"]] == [
+            "clave de   devolución",
+            "es ZAFIRO-482.",
+        ]
+        assert all(
+            original_page[item["inicio"] : item["fin"]] == item["texto"] for item in quote["rangos"]
+        )
+        assert quote["inicio"] == original_page.index("clave")
+        assert quote["fin"] == original_page.index(" Vence")
+        assert quote["bloque_id"] == blocks[1]["id"]
+        assert http.get(f"{URL}/{document}/original").content == SECOND
 
 
 def test_selected_a_abstains_and_selected_b_cites_physical_page_three(tmp_path, fake_embeddings):

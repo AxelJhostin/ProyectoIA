@@ -10,8 +10,15 @@ from pathlib import Path
 from typing import BinaryIO
 from uuid import UUID, uuid4
 
-from consulta_documental.consultas.vectors import DIMENSIONS, PIPELINE, EmbeddingProfile, score
+from consulta_documental.consultas.vectors import (
+    DIMENSIONS,
+    LEGACY_PIPELINE,
+    PIPELINE,
+    EmbeddingProfile,
+    score,
+)
 from consulta_documental.documentos.extraction import InvalidPdf, Page
+from consulta_documental.documentos.provenance import PageProjection, SourceRange
 from consulta_documental.documentos.segmentation import Fragment
 
 
@@ -27,9 +34,10 @@ UNAVAILABLE_STATES = ("retirando", "error_borrado")
 
 
 class Library:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, compact_pages: bool = False) -> None:
         self.originals = root / "originals"
         self.database = root / "biblioteca.sqlite3"
+        self.compact_pages = compact_pages
 
     def connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.database)
@@ -292,7 +300,14 @@ class Library:
             db.execute("DELETE FROM vector_indexes WHERE document_id = ?", (identifier,))
             db.execute(
                 "INSERT INTO vector_indexes VALUES (?, ?, ?, ?, ?, ?)",
-                (identifier, revision, profile.model, profile.digest, DIMENSIONS, PIPELINE),
+                (
+                    identifier,
+                    revision,
+                    profile.model,
+                    profile.digest,
+                    DIMENSIONS,
+                    PIPELINE if self.compact_pages else LEGACY_PIPELINE,
+                ),
             )
             db.executemany(
                 """INSERT INTO fragments VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -326,7 +341,7 @@ class Library:
             raise IndexConflict("Cada documento seleccionado debe tener un índice listo.")
         if any(
             row["dimensions"] != DIMENSIONS
-            or row["pipeline"] != PIPELINE
+            or row["pipeline"] not in (LEGACY_PIPELINE, PIPELINE)
             or (
                 profile is not None
                 and (row["model"], row["digest"]) != (profile.model, profile.digest)
@@ -344,13 +359,14 @@ class Library:
         matches = ",".join("(?, ?)" for _ in scope)
         selection = [part for entry in scope.items() for part in entry]
         with closing(self.connect()) as db:
+            db.execute("BEGIN")
             rows = db.execute(
-                f"""SELECT f.*, i.revision, d.name AS document_name FROM fragments f
+                f"""SELECT f.*, i.revision, i.pipeline, d.name AS document_name FROM fragments f
                 JOIN vector_indexes i ON i.document_id = f.document_id
                 JOIN documents d ON d.id = i.document_id AND d.revision = i.revision
                 WHERE d.state = 'listo' AND (i.document_id, i.revision) IN (VALUES {matches})
-                AND i.model = ? AND i.digest = ? AND i.dimensions = ? AND i.pipeline = ?""",
-                (*selection, profile.model, profile.digest, DIMENSIONS, PIPELINE),
+                AND i.model = ? AND i.digest = ? AND i.dimensions = ? AND i.pipeline IN (?, ?)""",
+                (*selection, profile.model, profile.digest, DIMENSIONS, LEGACY_PIPELINE, PIPELINE),
             )
             ranked = nsmallest(
                 top_k,
@@ -359,20 +375,54 @@ class Library:
                     for row in rows
                 ),
             )
+            hits = self.resolve_hits(db, ranked)
         if self.search_scope(tuple(scope), profile) != scope:
             raise IndexConflict("La selección cambió durante la búsqueda. Inténtalo de nuevo.")
-        return [
-            {
-                "documento_id": row["document_id"],
-                "nombre": row["document_name"],
-                "revision_id": row["revision"],
-                "fragmento": row["ordinal"],
-                "bloque_id": row["block_id"],
-                "pagina": row["page_number"],
-                "inicio": row["start_offset"],
-                "fin": row["end_offset"],
-                "texto": row["text"],
-                "similitud": -negative_score,
-            }
-            for negative_score, _, _, row in ranked
-        ]
+        return hits
+
+    @staticmethod
+    def resolve_hits(db: sqlite3.Connection, ranked: list[tuple]) -> list[dict]:
+        pages = {}
+        projections = {}
+        hits = []
+        for negative_score, identifier, _, row in ranked:
+            number = row["page_number"]
+            start, end, text = row["start_offset"], row["end_offset"], row["text"]
+            projection = None
+            if row["pipeline"] == PIPELINE:
+                if identifier not in pages:
+                    (encoded,) = db.execute(
+                        "SELECT pages FROM documents WHERE id = ?", (identifier,)
+                    ).fetchone()
+                    pages[identifier] = {page["number"]: page for page in json.loads(encoded)}
+                key = identifier, number
+                if key not in projections:
+                    projections[key] = PageProjection(pages[identifier][number]["blocks"])
+                projection = projections[key]
+                if projection.text[start:end] != text:
+                    raise IndexConflict(
+                        "El pasaje ya no coincide con su revisión. Vuelve a indexar."
+                    )
+                ranges = projection.ranges(start, end)
+            else:
+                ranges = [SourceRange(row["block_id"], start, end, text)]
+
+            hits.append(
+                {
+                    "documento_id": row["document_id"],
+                    "nombre": row["document_name"],
+                    "revision_id": row["revision"],
+                    "fragmento": row["ordinal"],
+                    "bloque_id": ranges[0].bloque_id,
+                    "pagina": number,
+                    "inicio": ranges[0].inicio,
+                    "fin": ranges[-1].fin,
+                    "texto": ranges[0].texto if len(ranges) == 1 else text,
+                    "rangos": ranges,
+                    "similitud": -negative_score,
+                    "proyeccion": projection,
+                    "texto_contexto": text,
+                    "inicio_compactado": start,
+                }
+            )
+        return hits

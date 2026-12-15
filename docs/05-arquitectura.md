@@ -77,6 +77,8 @@ La limpieza del original y el índice se ejecuta en la cola local. Tras retirar 
 
 **Índice vectorial.** «Indexar para búsqueda» encola los documentos ya extraídos y mantiene accesible su representación. La segmentación corta cada bloque en tramos de hasta 1000 caracteres, con preferencia por espacios, y conserva los rangos físicos. Como límite provisional, cada documento admite hasta 2000 fragmentos. Ollama calcula vectores en lotes de ocho, con truncado desactivado. La aplicación valida 1024 dimensiones, finitud y norma, normaliza los vectores y guarda sus componentes como BLOB `float32` de orden little-endian. El índice registra revisión, modelo, digest y versión del proceso. Los vectores completos y el estado «Listo para buscar» se publican juntos. Si falla o se interrumpe el trabajo, el PDF vuelve a «Texto extraído» y puede reindexarse. Los datos incompletos quedan fuera de la búsqueda.
 
+**Compactación optativa.** En PowerShell, establecer `$env:CONSULTA_COMPACTAR_PAGINAS = '1'` antes de iniciar Uvicorn. «Indexar para búsqueda» y «Volver a indexar» guardan ahora una variante que reúne los bloques de cada página y reduce el espaciado para calcular embeddings y construir el contexto. Los índices ya publicados se leen según su versión, por lo que una biblioteca puede contener ambos formatos. Para regresar a la indexación por bloques, quitar la variable y reindexar los documentos que correspondan.
+
 ## Consulta y política de evidencia
 
 ```mermaid
@@ -131,9 +133,11 @@ Rutas bajo `/api/v1`. Los trabajos documentales son persistentes y las consultas
 | `GET /documents/{id}/original` | Sirve el PDF autorizado por ID. El cliente usa la página de la cita como destino del visor. |
 | `GET /documents/{id}/representation` | Devuelve bloques y páginas físicas de la revisión extraída. Acepta `format=json` o `format=markdown`. |
 | `POST /documents/{id}/index` | Encola la construcción o reconstrucción del índice. Devuelve 202 con el ID del documento y su trabajo. |
-| `POST /search` | Recibe `pregunta`, `documentos` y `top_k`. Devuelve pasajes ordenados con revisión, página, rango y similitud. SQLite filtra selección y revisiones listas compatibles antes del cálculo de similitud y el corte. Una selección incompleta o incompatible devuelve 409. |
+| `POST /search` | Recibe `pregunta`, `documentos` y `top_k`. Devuelve pasajes ordenados con revisión, página, rangos de origen y similitud. SQLite filtra selección y revisiones listas compatibles antes del cálculo de similitud y el corte. Una selección incompleta o incompatible devuelve 409. |
 | `POST /queries` | Pregunta y lista de IDs. Devuelve 202 con ID de consulta una vez validada la selección. |
-| `GET /queries/{id}` | `en_cola`, `en_curso`, `finalizada` o `fallida`. El campo `resultado` contiene estado documental, respuesta y citas con ID, documento, revisión, página, rango y texto exacto. Las fuentes se revalidan al servir el resultado. Si se registró telemetría, `metricas` contiene `tiempos_ms` por etapa y `contadores` numéricos. |
+| `GET /queries/{id}` | `en_cola`, `en_curso`, `finalizada` o `fallida`. El campo `resultado` contiene estado documental, respuesta y citas con ID, documento, revisión, página y rangos de origen. Las fuentes se revalidan al servir el resultado. Si se registró telemetría, `metricas` contiene `tiempos_ms` por etapa y `contadores` numéricos. |
+
+Cada entrada de `rangos` trae `bloque_id`, `inicio`, `fin` exclusivo y el fragmento textual exacto de ese bloque. Los campos de nivel superior identifican el primer bloque y el intervalo que abarca la cita en la página física. `texto` es literal cuando la cita ocupa un bloque y compacto cuando ocupa varios. El visor abre la página del PDF original.
 
 Una consulta fallida devuelve `error` con `codigo` y `mensaje` cuando hay diagnóstico disponible. Los errores HTTP se indican mediante el estado HTTP y `detail`. Una pregunta con evidencia insuficiente es una consulta completada.
 
@@ -155,9 +159,9 @@ Las pruebas de lógica cubren rangos, selección, presupuesto y validación. Las
 
 ### Evolución posterior al MVP
 
-1. La [primera comparación de pypdf y Docling](14-comparacion-extractores.md) midió tiempo, memoria y cobertura de texto en tres PDF reales e incluyó un cotejo de tablas. pypdf sigue como extractor del MVP. Queda por evaluar si la mejor preservación de algunas filas con Docling permite recuperar evidencia tabular con mayor precisión.
-2. Comparar el JSON actual con texto plano, Markdown, XML y JSON con metadatos usando los mismos pasajes. Ya están disponibles los [dos ensayos de evidencia y contexto](15-evidencia-y-formatos.md), con cobertura y tamaños preliminares. Queda por medir el ranking y la calidad de las respuestas con Ollama.
-3. Comparar recuperación vectorial, FTS5/BM25 y fusión mediante RRF. Mantener documentos, fragmentos y preguntas equivalentes.
+1. La [comparación de extracción](14-comparacion-extractores.md) y el [ranking con Ollama](15-evidencia-y-formatos.md#ranking-con-ollama) favorecen conservar pypdf. Tras [validar los rangos](15-evidencia-y-formatos.md#validación-de-rangos-y-citas), se integró la compactación como opción. El 14 de diciembre de 2026, con Ollama y el visor de Brave en Windows, una cita de diez bloques abrió la página física 3. La cita reprodujo la fila, pero el modelo confundió sus columnas y marcó un falso conflicto. Con bloques, la consulta de dos valores falló por falta de citas y la consulta de latencia se abstuvo. El índice por bloques sigue siendo el predeterminado. El informe comparativo local quedó en `local/integracion-rangos-20261214-205926/comparacion.json`.
+2. La [comparación de formatos con Ollama](15-evidencia-y-formatos.md#generación-con-ollama) favorece conservar el JSON actual para presentar los pasajes al generador. Superó los cuatro casos sintéticos con citas válidas y sin reintentos.
+3. La [comparación de recuperación](15-evidencia-y-formatos.md#resultados-de-recuperación-híbrida) midió vectores, FTS5/BM25 y RRF sobre doce preguntas. Se conserva el método vectorial. Con página compactada, RRF mejoró dos paráfrasis y perdió dos casos tabulares, con el mismo total de aciertos.
 4. Incorporar primero relaciones estructurales verificables. Evaluar después relaciones semánticas con procedencia y la expansión acotada de contexto. Medir el beneficio antes de promover una técnica al producto.
 
 **Decisiones pendientes.** Determinar los límites de páginas, tamaño, espera y contexto con el corpus definitivo. Quedan por confirmar la fecha exacta, la rúbrica y el corpus académico con sus preguntas y pasajes de referencia.

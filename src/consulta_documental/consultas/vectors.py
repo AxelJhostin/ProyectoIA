@@ -5,7 +5,8 @@ import struct
 from dataclasses import dataclass
 
 DIMENSIONS = 1024
-PIPELINE = "bloque-pagina-v1-qwen-instruct-ctx4096"
+LEGACY_PIPELINE = "bloque-pagina-v1-qwen-instruct-ctx4096"
+PIPELINE = "pagina-compactada-v2-qwen-instruct-ctx4096"
 
 
 @dataclass(frozen=True)

@@ -7,7 +7,7 @@ from itertools import batched
 
 from consulta_documental.consultas.metrics import QueryMetrics
 from consulta_documental.consultas.vectors import encode
-from consulta_documental.documentos.segmentation import segment
+from consulta_documental.documentos.segmentation import segment, segment_compact_pages
 from consulta_documental.infraestructura import ollama
 from consulta_documental.infraestructura.library import IndexConflict, Library
 
@@ -20,7 +20,8 @@ def index_document(library: Library, document: sqlite3.Row) -> None:
     try:
         if not library.begin_index(identifier, revision):
             return
-        fragments = segment(json.loads(document["pages"]))
+        segment_pages = segment_compact_pages if library.compact_pages else segment
+        fragments = segment_pages(json.loads(document["pages"]))
         if not fragments:
             raise ValueError("El documento extraído no contiene fragmentos indexables.")
         profile = ollama.embedding_profile()

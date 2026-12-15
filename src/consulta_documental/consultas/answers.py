@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from consulta_documental.consultas.metrics import QueryMetrics
 from consulta_documental.consultas.retrieval import search
+from consulta_documental.documentos.provenance import SourceRange
 from consulta_documental.infraestructura import ollama
 from consulta_documental.infraestructura.library import IndexConflict, Library
 
@@ -52,6 +53,7 @@ class Citation(BaseModel):
     inicio: int
     fin: int
     texto: str
+    rangos: list[SourceRange]
 
 
 class Answer(BaseModel):
@@ -72,7 +74,7 @@ def build_context(question: str, hits: list[dict]) -> tuple[str, dict[str, dict]
     sent = {}
     for hit in hits:
         key = f"S{len(sent) + 1}"
-        source = {"id": key, "texto": hit["texto"]}
+        source = {"id": key, "texto": hit.get("texto_contexto", hit["texto"])}
         payload["fuentes"].append(source)
         candidate = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         # A conservative byte budget leaves room for the chat template and output.
@@ -105,16 +107,25 @@ def validate_answer(raw: str, sent: dict[str, dict]) -> Answer:
     seen = set()
     for quote in proposed.citas:
         hit = sent.get(quote.id)
-        offset = hit["texto"].find(quote.texto) if hit and quote.texto.strip() else -1
+        projection = hit.get("proyeccion") if hit else None
+        excerpt = quote.texto.strip() if projection is not None else quote.texto
+        offset = (
+            hit.get("texto_contexto", hit["texto"]).find(excerpt) if hit and excerpt.strip() else -1
+        )
         if offset < 0:
             raise ollama.GenerationError(
                 "El modelo citó un texto que no coincide con la evidencia enviada."
             )
-        key = (quote.id, quote.texto)
+        key = (quote.id, excerpt)
         if key in seen:
             continue
         seen.add(key)
-        start = hit["inicio"] + offset
+        if projection is not None:
+            start = hit["inicio_compactado"] + offset
+            ranges = projection.ranges(start, start + len(excerpt))
+        else:
+            start = hit["inicio"] + offset
+            ranges = [SourceRange(hit["bloque_id"], start, start + len(excerpt), excerpt)]
         citations.append(
             Citation(
                 id=quote.id,
@@ -122,11 +133,12 @@ def validate_answer(raw: str, sent: dict[str, dict]) -> Answer:
                 nombre=hit["nombre"],
                 revision_id=hit["revision_id"],
                 fragmento=hit["fragmento"],
-                bloque_id=hit["bloque_id"],
+                bloque_id=ranges[0].bloque_id,
                 pagina=hit["pagina"],
-                inicio=start,
-                fin=start + len(quote.texto),
-                texto=quote.texto,
+                inicio=ranges[0].inicio,
+                fin=ranges[-1].fin,
+                texto=ranges[0].texto if len(ranges) == 1 else excerpt,
+                rangos=ranges,
             )
         )
     if proposed.estado == "conflicto" and len({citation.id for citation in citations}) < 2:
