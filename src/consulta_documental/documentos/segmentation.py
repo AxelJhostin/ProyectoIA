@@ -19,6 +19,35 @@ class Fragment:
     text: str
 
 
+def table_text(row: dict) -> str:
+    values, headers = row["values"], row["headers"]
+    if not headers:
+        return values[0] + "\n" + " ".join(values[1:])
+    fields = zip(headers, values, strict=True)
+    return values[0] + "\n" + "; ".join(f"{name}: {value}" for name, value in fields)
+
+
+def index_fragments(pages: list[dict], compact: bool) -> list[Fragment]:
+    fragments = segment_compact_pages(pages) if compact else segment(pages)
+    for page in pages:
+        for index, row in enumerate(page.get("rows", [])):
+            text = table_text(row)
+            if len(text) > MAX_CHARS or len(fragments) >= MAX_FRAGMENTS:
+                continue
+            start = row["start"]
+            fragments.append(
+                Fragment(
+                    len(fragments) + 1,
+                    f"table:{index}",
+                    page["number"],
+                    start,
+                    start + len(" ".join(row["values"])),
+                    text,
+                )
+            )
+    return fragments
+
+
 def segment_compact_pages(pages: list[dict]) -> list[Fragment]:
     return segment(
         [

@@ -402,6 +402,8 @@ def create_app(
                 409, "La representación estará disponible al completar la extracción."
             )
         pages = json.loads(row["pages"])
+        for page in pages:
+            page.pop("rows", None)
         if format == "markdown":
             return PlainTextResponse(to_markdown(pages))
         return {

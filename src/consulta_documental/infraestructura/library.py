@@ -19,7 +19,15 @@ from consulta_documental.consultas.vectors import (
 )
 from consulta_documental.documentos.extraction import InvalidPdf, Page
 from consulta_documental.documentos.provenance import PageProjection, SourceRange
-from consulta_documental.documentos.segmentation import Fragment
+from consulta_documental.documentos.segmentation import Fragment, table_text
+from consulta_documental.documentos.tables import mentions_row
+
+
+def names_row(row: sqlite3.Row, question: str) -> bool:
+    if not row["block_id"].startswith("table:"):
+        return False
+    entity = row["text"].splitlines()[0]
+    return mentions_row(question, entity)
 
 
 class UploadTooLarge(InvalidPdf):
@@ -354,7 +362,12 @@ class Library:
         return {row["document_id"]: row["revision"] for row in indexes}
 
     def top_fragments(
-        self, scope: dict[str, str], profile: EmbeddingProfile, query: tuple[float, ...], top_k: int
+        self,
+        scope: dict[str, str],
+        profile: EmbeddingProfile,
+        query: tuple[float, ...],
+        top_k: int,
+        question: str = "",
     ) -> list[dict]:
         matches = ",".join("(?, ?)" for _ in scope)
         selection = [part for entry in scope.items() for part in entry]
@@ -371,7 +384,13 @@ class Library:
             ranked = nsmallest(
                 top_k,
                 (
-                    (-score(query, row["vector"]), row["document_id"], row["ordinal"], row)
+                    (
+                        not names_row(row, question),
+                        -score(query, row["vector"]),
+                        row["document_id"],
+                        row["ordinal"],
+                        row,
+                    )
                     for row in rows
                 ),
             )
@@ -385,11 +404,13 @@ class Library:
         pages = {}
         projections = {}
         hits = []
-        for negative_score, identifier, _, row in ranked:
+        for _, negative_score, identifier, _, row in ranked:
             number = row["page_number"]
             start, end, text = row["start_offset"], row["end_offset"], row["text"]
             projection = None
-            if row["pipeline"] == PIPELINE:
+            table = None
+            is_table = row["block_id"].startswith("table:")
+            if row["pipeline"] == PIPELINE or is_table:
                 if identifier not in pages:
                     (encoded,) = db.execute(
                         "SELECT pages FROM documents WHERE id = ?", (identifier,)
@@ -399,6 +420,16 @@ class Library:
                 if key not in projections:
                     projections[key] = PageProjection(pages[identifier][number]["blocks"])
                 projection = projections[key]
+                if is_table:
+                    table = pages[identifier][number]["rows"][int(row["block_id"].split(":")[1])]
+                    header = " ".join(table["headers"])
+                    pos = table["header_start"]
+                    if (
+                        table_text(table) != text
+                        or projection.text[pos : pos + len(header)] != header
+                    ):
+                        raise IndexConflict("La tabla cambió. Vuelve a indexar.")
+                    text = " ".join(table["values"])
                 if projection.text[start:end] != text:
                     raise IndexConflict(
                         "El pasaje ya no coincide con su revisión. Vuelve a indexar."
@@ -423,6 +454,7 @@ class Library:
                     "proyeccion": projection,
                     "texto_contexto": text,
                     "inicio_compactado": start,
+                    "tabla": table,
                 }
             )
         return hits

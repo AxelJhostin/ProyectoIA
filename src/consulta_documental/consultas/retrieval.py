@@ -7,7 +7,7 @@ from itertools import batched
 
 from consulta_documental.consultas.metrics import QueryMetrics
 from consulta_documental.consultas.vectors import encode
-from consulta_documental.documentos.segmentation import segment, segment_compact_pages
+from consulta_documental.documentos.segmentation import index_fragments
 from consulta_documental.infraestructura import ollama
 from consulta_documental.infraestructura.library import IndexConflict, Library
 
@@ -20,8 +20,7 @@ def index_document(library: Library, document: sqlite3.Row) -> None:
     try:
         if not library.begin_index(identifier, revision):
             return
-        segment_pages = segment_compact_pages if library.compact_pages else segment
-        fragments = segment_pages(json.loads(document["pages"]))
+        fragments = index_fragments(json.loads(document["pages"]), library.compact_pages)
         if not fragments:
             raise ValueError("El documento extraído no contiene fragmentos indexables.")
         profile = ollama.embedding_profile()
@@ -49,6 +48,8 @@ def search(
     question: str,
     top_k: int,
     metrics: QueryMetrics | None = None,
+    *,
+    prefer_rows: bool = False,
 ) -> list[dict]:
     metrics = metrics or QueryMetrics()
     with metrics.phase("preparar_indice"):
@@ -62,4 +63,4 @@ def search(
             raise IndexConflict(
                 "El modelo de embeddings cambió durante la búsqueda. Inténtalo de nuevo."
             )
-        return library.top_fragments(scope, profile, query, top_k)
+        return library.top_fragments(scope, profile, query, top_k, question if prefer_rows else "")

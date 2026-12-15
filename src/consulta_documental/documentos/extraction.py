@@ -1,11 +1,13 @@
 """Extract page text and derive two views from the same ordered blocks."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
+
+from consulta_documental.documentos.tables import TableRow, extract_rows
 
 
 class InvalidPdf(ValueError):
@@ -26,6 +28,7 @@ class Page:
     number: int
     has_text: bool
     blocks: list[Block]
+    rows: list[TableRow] = field(default_factory=list)
 
 
 def extract_pages(path: Path, revision: str, max_pages: int) -> list[Page]:
@@ -36,10 +39,11 @@ def extract_pages(path: Path, revision: str, max_pages: int) -> list[Page]:
                 raise InvalidPdf("El PDF está cifrado. Exporta una copia sin contraseña.")
             if len(reader.pages) > max_pages:
                 raise InvalidPdf(f"El PDF supera el límite de {max_pages} páginas.")
-            pages = [
-                page_blocks(page.extract_text() or "", revision, number)
-                for number, page in enumerate(reader.pages, 1)
-            ]
+            pages = []
+            for number, page in enumerate(reader.pages, 1):
+                text = page.extract_text() or ""
+                parsed = page_blocks(text, revision, number)
+                pages.append(replace(parsed, rows=extract_rows(page, text)))
     except InvalidPdf:
         raise
     except (PdfReadError, ValueError, TypeError, KeyError, OverflowError, RecursionError) as exc:

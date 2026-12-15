@@ -6,7 +6,7 @@ Proyecto académico de una aplicación web en Windows para consultar PDF en espa
 
 El botón «Eliminar» pide confirmación y deshabilita el acceso al documento y sus citas desde el inicio. Cuando falle una extracción, una indexación o un borrado, la biblioteca muestra el estado y ofrece un reintento.
 
-pypdf sigue siendo el extractor del MVP. La primera comparación con tres PDF reales mostró que Docling conserva algunas filas de tablas con mayor claridad, con un coste mayor en tiempo y memoria. Queda pendiente medir el efecto sobre la recuperación de evidencia en preguntas tabulares. [Comparación de extractores](docs/14-comparacion-extractores.md#primera-corrida-con-pdf-reales)
+pypdf sigue siendo el extractor del MVP. La compactación opcional mejoró la recuperación en el ensayo de doce preguntas. Al probar una tabla real, el modelo confundió dos columnas y marcó un falso conflicto. El [plan de cierre](docs/16-plan-de-cierre.md) detalla cómo reproducir ambos fallos y verificar las correcciones.
 
 ## Arrancar en Windows
 

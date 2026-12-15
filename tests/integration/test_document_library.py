@@ -3,6 +3,7 @@ import io
 import json
 import sqlite3
 import time
+from dataclasses import replace
 from pathlib import Path
 from threading import Event
 from urllib.error import URLError
@@ -15,6 +16,7 @@ from consulta_documental.api import app as api
 from consulta_documental.consultas import retrieval
 from consulta_documental.consultas.vectors import DIMENSIONS
 from consulta_documental.documentos.extraction import page_blocks
+from consulta_documental.documentos.tables import locate_rows
 
 ORIGINAL = (Path(__file__).resolve().parents[2] / "poc/pdf/circular-A.pdf").read_bytes()
 SECOND = (Path(__file__).resolve().parents[2] / "poc/pdf/circular-B.pdf").read_bytes()
@@ -464,6 +466,49 @@ def test_generation_errors_are_distinct_from_abstention(tmp_path, fake_embedding
         failed = wait_for_query(http, query_path(http, b))
         assert failed["estado"] == "fallida" and "resultado" not in failed
         assert failed["error"]["codigo"] == "generacion"
+        fake_embeddings["chat"] = lambda body: model_response(
+            "respuesta", QUOTE, [{"id": "S1", "texto": QUOTE}]
+        )
+        retried = wait_for_query(http, query_path(http, b))
+        assert retried["resultado"]["citas"][0]["documento_id"] == b
+
+
+@pytest.mark.parametrize("compact", [False, True])
+def test_table_lookup_cites_header_and_named_row_in_original_blocks(
+    tmp_path, fake_embeddings, monkeypatch, compact
+):
+    layout = "Planta     Tiempo (s)     Unidades\nPino       2,7            12\nRoble      1,4            22"
+    original = "\n\n".join(layout.split())
+
+    def extract(_path, revision, _limit):
+        page = page_blocks(original, revision, 2)
+        return [page_blocks("", revision, 1), replace(page, rows=locate_rows(layout, original))]
+
+    def choose(body):
+        table = json.loads(body["messages"][1]["content"])["fuentes"][0]
+        assert table["texto"] == "Roble 1,4 22"
+        assert table["encabezado"] == "Planta Tiempo (s) Unidades"
+        assert table["celdas"]["Tiempo (s)"] == "1,4"
+        response = model_response("respuesta", "", [])
+        response["message"]["content"] = '{"columnas":["Planta","Tiempo (s)"]}'
+        return response
+
+    monkeypatch.setattr(api, "extract_pages", extract)
+    fake_embeddings["chat"] = choose
+    with client(api.create_app(tmp_path, compact_pages=compact)) as http:
+        doc = indexed_pdf(http, SECOND, "Tabla.pdf")
+    with client(api.create_app(tmp_path)) as http:
+        body = {"documentos": [doc], "pregunta": "¿Cuál es el tiempo de Roble en la tabla?"}
+        receipt = http.post("/api/v1/queries", json=body).json()
+        job = wait_for_query(http, "/api/v1/queries/" + receipt["consulta_id"])
+        answer = job["resultado"]
+        assert "Roble — Tiempo (s): 1,4" in answer["respuesta"]
+        (citation,) = answer["citas"]
+        assert citation["pagina"] == 2
+        assert citation["texto"] == "Planta Tiempo (s) Unidades\nRoble 1,4 22"
+        assert [original[s["inicio"] : s["fin"]] for s in citation["rangos"]] == citation[
+            "texto"
+        ].split()
 
 
 def wait_for_deletion(http, job_id):

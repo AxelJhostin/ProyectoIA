@@ -2,7 +2,12 @@ import json
 
 import pytest
 
-from consulta_documental.consultas.answers import SYSTEM, build_context, validate_answer
+from consulta_documental.consultas.answers import (
+    SYSTEM,
+    answer_schema,
+    build_context,
+    validate_answer,
+)
 from consulta_documental.infraestructura.ollama import GenerationError
 
 
@@ -24,4 +29,45 @@ def test_context_limit_excludes_a_passage_and_rejects_a_citation_to_it(monkeypat
         }
     )
     with pytest.raises(GenerationError):
+        validate_answer(raw, sent)
+
+
+def test_short_statement_choices_do_not_allow_rewriting_or_switching_sources():
+    texts = ["El maximo es 3.", "El maximo es 4."]
+    hits = [{"texto": text, "texto_contexto": text} for text in texts]
+    _, sent = build_context("¿Cuál es el máximo?", hits)
+    fields = answer_schema(sent)["$defs"]["ModelCitation"]["properties"]
+    assert fields["texto"]["enum"] == texts
+    for invalid in ("El máximo es 3.", texts[1]):
+        raw = json.dumps(
+            {"estado": "respuesta", "respuesta": "3", "citas": [{"id": "S1", "texto": invalid}]}
+        )
+        with pytest.raises(GenerationError, match="no coincide"):
+            validate_answer(raw, sent)
+
+
+def test_repeated_quote_alone_does_not_establish_a_conflict():
+    text = "Se aceptan 18 solicitudes."
+    hits = [
+        {
+            "texto": text,
+            "inicio": 0,
+            "bloque_id": key,
+            "documento_id": key,
+            "revision_id": key,
+            "nombre": key,
+            "pagina": 1,
+            "fragmento": 1,
+        }
+        for key in ("a", "b")
+    ]
+    _, sent = build_context("¿Cuántas solicitudes se aceptan?", hits)
+    raw = json.dumps(
+        {
+            "estado": "conflicto",
+            "respuesta": "Valores distintos.",
+            "citas": [{"id": key, "texto": text} for key in sent],
+        }
+    )
+    with pytest.raises(GenerationError, match="mismo texto"):
         validate_answer(raw, sent)
