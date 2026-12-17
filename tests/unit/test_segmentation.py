@@ -1,6 +1,7 @@
 import pytest
 
-from consulta_documental.documentos.segmentation import segment
+from consulta_documental.documentos.provenance import PageProjection
+from consulta_documental.documentos.segmentation import index_fragments, segment
 
 
 def test_segments_keep_physical_page_offsets_and_split_long_words():
@@ -18,3 +19,28 @@ def test_segments_keep_physical_page_offsets_and_split_long_words():
 def test_zero_character_limit_is_rejected():
     with pytest.raises(ValueError):
         segment([], max_chars=0)
+
+
+@pytest.mark.parametrize("compact", [False, True])
+def test_rejoins_dispersed_words_with_original_offsets_and_keeps_sentence_boundaries(compact):
+    original = " ".join(["Este párrafo tiene una oración reproducible."] * 58)
+    blocks = [
+        {"id": str(i), "text": word, "start_offset": pos}
+        for i, (pos, word) in enumerate(words_at_offsets(original))
+    ]
+    page = {"number": 3, "blocks": blocks}
+    fragments = index_fragments([page], compact)
+    mapping = PageProjection(blocks)
+    assert len(fragments) > 1
+    for fragment in fragments:
+        assert fragment.text.endswith("reproducible.") and fragment.page_number == 3
+        assert fragment.text.startswith("Este")
+        ranges = mapping.ranges(fragment.start_offset, fragment.end_offset)
+        assert " ".join(original[r.inicio : r.fin] for r in ranges) == fragment.text
+
+
+def words_at_offsets(text):
+    offset = 0
+    for word in text.split():
+        yield offset, word
+        offset += len(word) + 1

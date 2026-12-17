@@ -173,8 +173,14 @@ def fake_embeddings(monkeypatch):
         if request == "http://127.0.0.1:11434/api/tags":
             result = {"models": [{"name": model, "digest": remote["digest"]}]}
         elif getattr(request, "full_url", "") == "http://127.0.0.1:11434/api/chat":
-            assert remote["chat"] is not None
-            result = remote["chat"](json.loads(request.data))
+            body = json.loads(request.data)
+            if body["format"].get("title") == "SupportReview":
+                supported = remote.get("supported", True)
+                result = model_response("respuesta", "", [])
+                result["message"]["content"] = json.dumps({"respaldo": supported})
+            else:
+                assert remote["chat"] is not None
+                result = remote["chat"](body)
         else:
             assert request.full_url == "http://127.0.0.1:11434/api/embed"
             body = json.loads(request.data)
@@ -432,6 +438,9 @@ def test_selected_a_abstains_and_selected_b_cites_physical_page_three(tmp_path, 
             "intentos_generacion": 1,
             "tokens_entrada_generacion": 180,
             "tokens_salida_generacion": 35,
+            "revision_intentos_generacion": 1,
+            "revision_tokens_entrada_generacion": 180,
+            "revision_tokens_salida_generacion": 35,
         }
 
         with sqlite3.connect(tmp_path / "biblioteca.sqlite3") as db:
@@ -509,6 +518,98 @@ def test_table_lookup_cites_header_and_named_row_in_original_blocks(
         assert [original[s["inicio"] : s["fin"]] for s in citation["rangos"]] == citation[
             "texto"
         ].split()
+
+        def choose_wrong_column(body):
+            response = choose(body)
+            response["message"]["content"] = '{"columnas":["Unidades"]}'
+            return response
+
+        fake_embeddings["chat"] = choose_wrong_column
+        receipt = http.post("/api/v1/queries", json=body).json()
+        failed = wait_for_query(http, "/api/v1/queries/" + receipt["consulta_id"])
+        assert failed["estado"] == "fallida" and "resultado" not in failed
+        assert failed["error"]["codigo"] == "generacion"
+
+
+def test_dated_context_and_semantic_review_prevent_unsupported_publication(
+    tmp_path, fake_embeddings, monkeypatch
+):
+    original = "Acta del 14 de agosto de 2026\nEl código de ingreso es ZAFIRO-482."
+    calls = []
+
+    def extract(_path, revision, _limit):
+        return [page_blocks(original, revision, 1)]
+
+    def chat(body):
+        calls.append(body)
+        prompt = json.loads(body["messages"][1]["content"])
+        if body["format"].get("title") == "EvidenceAnswer":
+            evidence = next(iter(prompt["pasajes"]))
+            response = model_response("respuesta", "", [])
+            response["message"]["content"] = json.dumps(
+                {
+                    "estado": "respuesta",
+                    "respuesta": "El código es ZAFIRO-482.",
+                    "evidencia": [evidence],
+                }
+            )
+            return response
+        cite = {"id": prompt["fuentes"][0]["id"], "texto": "El código de ingreso es ZAFIRO-482."}
+        return model_response("respuesta", "El código es ZAFIRO-482.", [cite])
+
+    monkeypatch.setattr(api, "extract_pages", extract)
+    fake_embeddings["chat"] = chat
+    with client(api.create_app(tmp_path)) as http:
+        doc = indexed_pdf(http, SECOND, "Acta.pdf")
+
+        def ask(day):
+            body = {
+                "documentos": [doc],
+                "pregunta": f"¿Cuál es el código del {day} de agosto de 2026?",
+            }
+            receipt = http.post("/api/v1/queries", json=body).json()
+            return wait_for_query(http, "/api/v1/queries/" + receipt["consulta_id"])["resultado"]
+
+        assert ask(15)["estado"] == "insuficiente"
+        assert not calls
+        answer = ask(14)
+        assert answer["estado"] == "respuesta"
+        assert answer["citas"][0]["texto"] == original
+        fake_embeddings["supported"] = False
+        answer = ask(14)
+        assert answer["estado"] == "insuficiente" and answer["citas"] == []
+
+
+def test_bad_quote_retries_with_sent_references_and_still_validates_the_answer(
+    tmp_path, fake_embeddings
+):
+    calls = []
+
+    def chat(body):
+        prompt = json.loads(body["messages"][1]["content"])
+        title = body["format"].get("title")
+        calls.append(title)
+        if title != "EvidenceAnswer":
+            return model_response("respuesta", QUOTE, [{"id": "S1", "texto": "No es literal."}])
+        identifier = next(key for key, excerpt in prompt["pasajes"].items() if QUOTE in excerpt)
+        response = model_response("respuesta", "", [])
+        response["message"]["content"] = json.dumps(
+            {
+                "estado": "respuesta",
+                "respuesta": QUOTE,
+                "evidencia": [identifier],
+            }
+        )
+        return response
+
+    fake_embeddings["chat"] = chat
+    with client(api.create_app(tmp_path)) as http:
+        doc = indexed_pdf(http, SECOND, "Circular B.pdf")
+        result = wait_for_query(http, query_path(http, doc))["resultado"]
+    assert calls == ["ModelAnswer", "EvidenceAnswer"]
+    assert result["respuesta"] == QUOTE
+    (quote,) = result["citas"]
+    assert quote["id"] == "S1" and quote["pagina"] == 3 and QUOTE in quote["texto"]
 
 
 def wait_for_deletion(http, job_id):

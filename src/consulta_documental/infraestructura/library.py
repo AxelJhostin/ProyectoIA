@@ -11,23 +11,34 @@ from typing import BinaryIO
 from uuid import UUID, uuid4
 
 from consulta_documental.consultas.vectors import (
+    BLOCK_PROSE_PIPELINE,
+    COMPACT_PROSE_PIPELINE,
     DIMENSIONS,
-    LEGACY_PIPELINE,
     PIPELINE,
+    SUPPORTED_PIPELINES,
     EmbeddingProfile,
     score,
 )
 from consulta_documental.documentos.extraction import InvalidPdf, Page
 from consulta_documental.documentos.provenance import PageProjection, SourceRange
-from consulta_documental.documentos.segmentation import Fragment, table_text
-from consulta_documental.documentos.tables import mentions_row
+from consulta_documental.documentos.segmentation import PROJECTED_PREFIX, Fragment, table_text
+from consulta_documental.documentos.tables import (
+    requested_columns,
+    requests_measurement,
+    table_operation,
+)
 
 
 def names_row(row: sqlite3.Row, question: str) -> bool:
     if not row["block_id"].startswith("table:"):
         return False
-    entity = row["text"].splitlines()[0]
-    return mentions_row(question, entity)
+    entity, fields = row["text"].split("\n", 1)
+    headers = [field.partition(": ")[0] for field in fields.split("; ") if ": " in field]
+    table = {"values": [entity], "headers": ["", *headers]}
+    return requests_measurement(question, table) or (
+        table_operation(question) in {"máximo", "mínimo"}
+        and bool(requested_columns(question, table))
+    )
 
 
 class UploadTooLarge(InvalidPdf):
@@ -314,7 +325,7 @@ class Library:
                     profile.model,
                     profile.digest,
                     DIMENSIONS,
-                    PIPELINE if self.compact_pages else LEGACY_PIPELINE,
+                    COMPACT_PROSE_PIPELINE if self.compact_pages else BLOCK_PROSE_PIPELINE,
                 ),
             )
             db.executemany(
@@ -349,7 +360,7 @@ class Library:
             raise IndexConflict("Cada documento seleccionado debe tener un índice listo.")
         if any(
             row["dimensions"] != DIMENSIONS
-            or row["pipeline"] not in (LEGACY_PIPELINE, PIPELINE)
+            or row["pipeline"] not in SUPPORTED_PIPELINES
             or (
                 profile is not None
                 and (row["model"], row["digest"]) != (profile.model, profile.digest)
@@ -370,6 +381,7 @@ class Library:
         question: str = "",
     ) -> list[dict]:
         matches = ",".join("(?, ?)" for _ in scope)
+        pipelines = ",".join("?" for _ in SUPPORTED_PIPELINES)
         selection = [part for entry in scope.items() for part in entry]
         with closing(self.connect()) as db:
             db.execute("BEGIN")
@@ -378,11 +390,12 @@ class Library:
                 JOIN vector_indexes i ON i.document_id = f.document_id
                 JOIN documents d ON d.id = i.document_id AND d.revision = i.revision
                 WHERE d.state = 'listo' AND (i.document_id, i.revision) IN (VALUES {matches})
-                AND i.model = ? AND i.digest = ? AND i.dimensions = ? AND i.pipeline IN (?, ?)""",
-                (*selection, profile.model, profile.digest, DIMENSIONS, LEGACY_PIPELINE, PIPELINE),
+                AND i.model = ? AND i.digest = ? AND i.dimensions = ? AND i.pipeline IN ({pipelines})""",
+                (*selection, profile.model, profile.digest, DIMENSIONS, *SUPPORTED_PIPELINES),
             )
+            aggregate = table_operation(question) in {"máximo", "mínimo"}
             ranked = nsmallest(
-                top_k,
+                max(top_k, 8) if aggregate else top_k,
                 (
                     (
                         not names_row(row, question),
@@ -394,6 +407,8 @@ class Library:
                     for row in rows
                 ),
             )
+            if not (aggregate and ranked and not ranked[0][0]):
+                ranked = ranked[:top_k]
             hits = self.resolve_hits(db, ranked)
         if self.search_scope(tuple(scope), profile) != scope:
             raise IndexConflict("La selección cambió durante la búsqueda. Inténtalo de nuevo.")
@@ -410,7 +425,11 @@ class Library:
             projection = None
             table = None
             is_table = row["block_id"].startswith("table:")
-            if row["pipeline"] == PIPELINE or is_table:
+            if (
+                row["pipeline"] == PIPELINE
+                or is_table
+                or row["block_id"].startswith(PROJECTED_PREFIX)
+            ):
                 if identifier not in pages:
                     (encoded,) = db.execute(
                         "SELECT pages FROM documents WHERE id = ?", (identifier,)

@@ -7,6 +7,9 @@ from dataclasses import dataclass
 DIMENSIONS = 1024
 LEGACY_PIPELINE = "bloque-pagina-v1-qwen-instruct-ctx4096"
 PIPELINE = "pagina-compactada-v2-qwen-instruct-ctx4096"
+BLOCK_PROSE_PIPELINE = "bloques-prosa-v3-qwen-instruct-ctx4096"
+COMPACT_PROSE_PIPELINE = "pagina-prosa-v3-qwen-instruct-ctx4096"
+SUPPORTED_PIPELINES = (LEGACY_PIPELINE, PIPELINE, BLOCK_PROSE_PIPELINE, COMPACT_PROSE_PIPELINE)
 
 
 @dataclass(frozen=True)

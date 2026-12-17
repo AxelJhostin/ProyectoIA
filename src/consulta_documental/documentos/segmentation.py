@@ -3,10 +3,14 @@
 import re
 from dataclasses import dataclass
 
+from consulta_documental.documentos.provenance import PageProjection
+
 MAX_CHARS = 1000
 MAX_FRAGMENTS = 2000
 WHITESPACE = re.compile(r"\s")
 NON_WHITESPACE = re.compile(r"\S")
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[¿¡«“A-ZÁÉÍÓÚÜÑ])")
+PROJECTED_PREFIX = "prose:"
 
 
 @dataclass(frozen=True)
@@ -28,7 +32,7 @@ def table_text(row: dict) -> str:
 
 
 def index_fragments(pages: list[dict], compact: bool) -> list[Fragment]:
-    fragments = segment_compact_pages(pages) if compact else segment(pages)
+    fragments = index_prose(pages, compact)
     for page in pages:
         for index, row in enumerate(page.get("rows", [])):
             text = table_text(row)
@@ -46,6 +50,30 @@ def index_fragments(pages: list[dict], compact: bool) -> list[Fragment]:
                 )
             )
     return fragments
+
+
+def dispersed_words(blocks: list[dict]) -> bool:
+    """pypdf can emit blank-line separators between consecutive words."""
+    if len(blocks) < 8:
+        return False
+    short = sum(len(block["text"].split(maxsplit=3)) <= 3 for block in blocks)
+    return short * 2 >= len(blocks)
+
+
+def index_prose(pages: list[dict], compact: bool) -> list[Fragment]:
+    prepared = []
+    for page in pages:
+        blocks = page["blocks"]
+        if blocks and (compact or dispersed_words(blocks)):
+            blocks = [
+                {
+                    "id": f"{PROJECTED_PREFIX}{page['number']}",
+                    "start_offset": 0,
+                    "text": PageProjection(blocks).text,
+                }
+            ]
+        prepared.append({"number": page["number"], "blocks": blocks})
+    return segment(prepared, sentence_boundaries=True)
 
 
 def segment_compact_pages(pages: list[dict]) -> list[Fragment]:
@@ -69,7 +97,9 @@ def segment_compact_pages(pages: list[dict]) -> list[Fragment]:
     )
 
 
-def segment(pages: list[dict], max_chars: int = MAX_CHARS) -> list[Fragment]:
+def segment(
+    pages: list[dict], max_chars: int = MAX_CHARS, *, sentence_boundaries: bool = False
+) -> list[Fragment]:
     if max_chars < 1:
         raise ValueError("El límite del fragmento debe ser positivo.")
     fragments = []
@@ -81,6 +111,10 @@ def segment(pages: list[dict], max_chars: int = MAX_CHARS) -> list[Fragment]:
             while match := NON_WHITESPACE.search(text, start):
                 start = match.start()
                 end = min(start + max_chars, len(text))
+                if sentence_boundaries and end < len(text):
+                    ends = [mark.start() for mark in SENTENCE_END.finditer(text, start, end)]
+                    if ends and ends[-1] >= start + max_chars // 2:
+                        end = ends[-1]
                 if end < len(text) and not text[end].isspace():
                     last_space = max(
                         (match.start() for match in WHITESPACE.finditer(text, start, end)),

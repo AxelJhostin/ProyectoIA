@@ -34,6 +34,10 @@ class GenerationError(RuntimeError):
     pass
 
 
+class IncompleteGeneration(GenerationError):
+    pass
+
+
 def chat(system: str, prompt: str, schema: dict, *, usage: dict[str, int] | None = None) -> str:
     payload = {
         "model": GENERATION_MODEL,
@@ -60,7 +64,7 @@ def chat(system: str, prompt: str, schema: dict, *, usage: dict[str, int] | None
         try:
             result = request_chat(payload)
         except RepeatedTokens as exc:
-            raise GenerationError(
+            raise IncompleteGeneration(
                 "Ollama detuvo la generación por repetición incluso tras reintentar. "
                 "Prueba a reformular la pregunta."
             ) from exc
@@ -76,7 +80,7 @@ def chat(system: str, prompt: str, schema: dict, *, usage: dict[str, int] | None
         },
     )
     if result.get("done") is not True or result.get("done_reason") != "stop":
-        raise GenerationError("El modelo no completó la respuesta.")
+        raise IncompleteGeneration("El modelo no completó la respuesta.")
     message = result.get("message")
     if not isinstance(message, dict) or not isinstance(message.get("content"), str):
         raise GenerationError("Ollama devolvió una respuesta sin contenido válido.")

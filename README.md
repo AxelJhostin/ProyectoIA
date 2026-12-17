@@ -2,11 +2,11 @@
 
 Proyecto académico de una aplicación web en Windows para consultar PDF en español mediante modelos locales y verificar las respuestas en sus páginas de origen. El nombre comercial sigue pendiente.
 
-**Estado al 10 de diciembre de 2026.** El MVP pasó la aceptación offline en Windows con 10 de 10 comprobaciones y 7 de 7 consultas válidas. La biblioteca carga, conserva, extrae e indexa PDF textuales. La consulta usa el índice vectorial de SQLite y los modelos locales de Ollama. Las citas abren el PDF en su página física. [Informe de aceptación](docs/13-aceptacion-windows.md#resultado-verificado)
+**Estado al 16 de diciembre de 2026.** La biblioteca local permite cargar, indexar y consultar PDF textuales con Ollama y abrir las páginas citadas. La aceptación offline del 10 de diciembre pasó con PDF sintéticos. Los cambios posteriores de tablas y prosa requieren repetir esa aceptación con la versión de entrega. [Informe de aceptación](docs/13-aceptacion-windows.md#resultado-verificado)
 
 El botón «Eliminar» pide confirmación y deshabilita el acceso al documento y sus citas desde el inicio. Cuando falle una extracción, una indexación o un borrado, la biblioteca muestra el estado y ofrece un reintento.
 
-pypdf sigue siendo el extractor del MVP. La compactación opcional mejoró la recuperación en el ensayo de doce preguntas. Al probar una tabla real, el modelo confundió dos columnas y marcó un falso conflicto. El [plan de cierre](docs/16-plan-de-cierre.md) detalla cómo reproducir ambos fallos y verificar las correcciones.
+pypdf sigue siendo el extractor del MVP. La segmentación reúne palabras dispersas y permite verificar los rangos originales. Las dos configuraciones obtuvieron 11/12 en una muestra reservada sintética. En la regresión con 30 preguntas del piloto obtuvieron 27/30 por bloques y 26/30 con compactación. Quedan fallos al combinar fuentes y validar el respaldo semántico. La muestra reservada con PDF reales y la elección de configuración siguen pendientes. [Plan de cierre y resultados](docs/16-plan-de-cierre.md#comparación-tras-corregir-la-prosa)
 
 ## Arrancar en Windows
 

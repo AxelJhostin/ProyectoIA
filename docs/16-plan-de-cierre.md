@@ -1,6 +1,6 @@
 # Plan de cierre del MVP en Windows
 
-**14 de diciembre de 2026 · Etapas 1 a 3 verificadas en los controles de desarrollo · Sigue la etapa 4 de 5.** El recorrido offline de referencia pasó 10/10 comprobaciones y 7/7 consultas con dos PDF sintéticos. La meta de este plan es demostrar además que cada respuesta sobre documentos reales utiliza la evidencia correcta, conserva sus unidades y permite comprobarla en el original. [Aceptación de referencia](13-aceptacion-windows.md#resultado-verificado) · [Alcance y criterios](03-requerimientos-y-reglas.md)
+**16 de diciembre de 2026 · Prosa y citas verificadas con un conjunto nuevo y el piloto anterior · Configuración de entrega por decidir.** Falta medir el rendimiento en condiciones controladas, ampliar la evaluación independiente con PDF reales y repetir la aceptación final en Windows. [Comparación tras corregir la prosa](#comparación-tras-corregir-la-prosa) · [Matriz de cierre](#matriz-de-cierre)
 
 Se trabajará una etapa a la vez. Al terminar cada una, registrar qué cambió, qué pasó, qué falló por pregunta y qué decisión se desprende de los resultados. Si una corrección rompe un control anterior, resolver la regresión antes de promoverla al MVP. Los criterios de cierre siguientes son propuestas de trabajo y se ajustarán a la rúbrica cuando esté disponible.
 
@@ -138,22 +138,200 @@ También pasaron 42 pruebas automatizadas y las verificaciones de Ruff. La desco
 
 ## 4. Evaluar con documentos reservados y elegir la configuración
 
-Antes de ajustar con más ejemplos, separar documentos y preguntas de desarrollo de los que se reservarán para evaluación. Anotar selección, página física, pasaje aceptable, estado esperado, valor y unidad. Acordar con el propietario el corpus definitivo y los umbrales de calidad y rendimiento antes de la evaluación final.
+**Punto de partida verificado el 16 de diciembre en `210a5ba`.** Pasaron 42 pruebas y las comprobaciones de Ruff. Al volver a calificar los informes guardados se obtuvieron 10/14 en la primera etapa y 14/14 más 38/38 en las etapas 2 y 3. No se repitió la inferencia. De los 52 controles actuales, cuatro fijan un pasaje después de la recuperación. Se revisaron las seis respuestas de conflicto y las dos de periodos conjuntos contra sus citas. Las atribuciones observadas son correctas.
 
-Comparar bloques y compactación por página con búsqueda vectorial y contexto JSON. La referencia exploratoria fue 2/12 frente a 7/12 en recuperación top‑2. Medir además respuestas correctas con respaldo, errores por categoría, citas que abren el pasaje previsto, tiempos en frío y en caliente y picos de RAM y VRAM. Revisar las preguntas que mejoran y las que empeoran. [Resultados anteriores](15-evidencia-y-formatos.md#resultados-de-recuperación-híbrida)
+### 4.1 Comprobar las atribuciones
 
-**Cierre.** Documentar la decisión sobre la configuración predeterminada, sus límites y cómo reindexar y volver a la anterior. Exigir el cumplimiento de los umbrales acordados, los controles previos y la compatibilidad con bibliotecas existentes. Si falta el corpus definitivo, marcar la comparación como provisional.
+Al intercambiar 18 y 24 en la respuesta de `desacuerdo-directa-0`, el revisor anterior la seguía marcando correcta. Ahora comprueba cada atribución de los controles comparativos. Requiere que la cifra, la condición y la referencia correspondan al pasaje citado. Una redacción que impide comprobar esa asociación pasa a revisión manual. [Revisor](../scripts/revisar-diagnostico.py)
+
+- [x] Cubrir el intercambio original, las alteraciones de periodo, unidad, página y fuente, y una presentación en orden distinto con atribuciones correctas.
+- [x] Verificar la afirmación junto con su fuente y página en los controles previstos. Señalar las formulaciones que requieren revisión manual.
+- [x] Recalificar la evidencia guardada. Se mantienen los 10/14 de la etapa 1 y los 52/52 de las etapas 2 y 3.
+
+**Salida.** El revisor detecta todas las alteraciones deliberadas, acepta los cambios de orden equivalentes y no cuenta casos sin revisar como aciertos. Este incremento se puede ejecutar ya.
+
+### 4.2 Verificar la pregunta contra la evidencia
+
+La simulación de una elección incorrecta de `Req/s` ante una pregunta por la media publicaba 5259,01 solicitudes/s. Ahora la aplicación comprueba los encabezados que corresponden a la pregunta y restringe la selección de Ollama a esas columnas. Una selección incorrecta, extra o incompleta da error de generación. Un encabezado ausente o una métrica que el sistema no puede identificar en los encabezados da evidencia insuficiente. Se conservan los rangos originales de la fila y del encabezado. [Validador](../src/consulta_documental/consultas/answers.py)
+
+- [x] Probar columna existente equivocada, métrica omitida, magnitud y unidad ausentes, pregunta narrativa y filas homónimas entre periodos. En ambos modos, la consulta narrativa recuperó la página 3 aunque las tablas también mencionan a Cobalto.
+- [x] Verificar el error de generación con una columna incompatible en la API. La priorización de filas se aplica a preguntas que nombran la fila y piden una métrica reconocible o mencionan la tabla.
+- [x] Consultar un PDF con los folios impresos 71 y 72. La API recuperó ambas páginas, verificó las citas contra la revisión enviada y atribuyó 18 a mayo en la página física 1 y 24 a junio en la página física 2.
+- [x] Repetir los controles de desarrollo sobre dos bibliotecas aisladas con las mismas versiones de Ollama y modelos. Los 52 casos comparables conservaron su veredicto.
+
+La correspondencia de columnas cubre encabezados reconocibles y algunos sinónimos. Los títulos semejantes, las paráfrasis de métricas no reconocidas y las tablas irregulares requieren más casos. Dos filas homónimas con cifras discordantes siguen siendo ambiguas cuando el periodo solo aparece fuera de las celdas. Los desacuerdos narrativos se comprueban con los controles de la etapa 3. La corrida multipágina verificó originales y rangos a través de HTTP. La interacción con el visor queda en la aceptación de Windows.
+
+| Casos | Referencia | 16 de diciembre |
+|---|---:|---:|
+| Preguntas originales de la etapa 1 | 10/14 | 14/14 |
+| Controles completos de las etapas 2 y 3 | 52/52 | 52/52 |
+| Magnitud y unidad ausentes, fila homónima, prosa y multipágina en ambos índices | — | 10/10 |
+
+Ollama produjo 42 respuestas, 14 abstenciones correctas y seis conflictos atribuidos. Se comprobaron 63 citas y 267 rangos. El revisor aprobó 61 casos y dejó `bloques/multipagina` para cotejo manual. Qwen expresó ambos periodos en la misma frase y omitió repetir el sujeto de junio. Las dos cifras quedaron asociadas correctamente a sus meses y a las citas S1 y S2 de las páginas físicas 1 y 2. El cotejo manual aprobó el caso 62. El revisor termina con código distinto de cero mientras haya una revisión manual en su informe.
+
+Pasaron 53 pruebas automatizadas y Ruff. La ejecución con Ollama queda en `local/etapa42-20261216-184149/` y sus veredictos automáticos en `comparacion.json` dentro de esa carpeta. Después de ajustar la detección de peticiones coordinadas se reprodujeron las 62 respuestas con las salidas grabadas del motor y el código final, verificando igualdad del resultado publicado. La etapa 4.3 conserva su objetivo de evaluar documentos nuevos con criterios fijados de antemano.
+
+### 4.3 Preparar y ejecutar la evaluación independiente
+
+Separar los documentos antes de ajustar el sistema con más ejemplos. Los PDF, preguntas y pasajes de las etapas 1 a 3 son de desarrollo. El caso sintético de Mirador ya se utilizó. Conservar el corpus privado y las respuestas detalladas en `local/`.
+
+- [ ] **Propuesta de piloto** con seis PDF nuevos autorizados y 30 preguntas. Distribuirlas en 8 de prosa y paráfrasis, 8 de tablas, 4 que combinen páginas o documentos compatibles, 5 sin respuesta y 5 con discrepancias reales. Incluir varios tamaños y PDF con nombres iguales. Acordar con el propietario el conjunto y los objetivos definitivos.
+- [x] Fijar y congelar los PDF, la selección, las preguntas, las referencias y la configuración del piloto antes de la inferencia.
+- [x] Ejecutar ambas configuraciones sobre los mismos casos en bibliotecas nuevas. Medir recuperación, contexto enviado, respuestas respaldadas, abstenciones, conflictos y fallos técnicos.
+
+**Propuesta de aceptación del piloto, pendiente de acuerdo.** Al menos 18/20 preguntas respondibles correctas con respaldo completo, 5/5 abstenciones y 5/5 conflictos bien atribuidos. Cero fugas de selección, citas inventadas o publicadas tras retirar la fuente. Las muestras pequeñas se informan por caso. Sin corpus u objetivos acordados, el resultado será provisional.
+
+### Piloto reservado del 16 de diciembre
+
+Se congelaron seis PDF y 30 preguntas antes de consultar al modelo. De `documentoPruebas` se usaron dos PDF de prosa y un PDF sin texto seleccionable. Los tres PDF sintéticos inéditos añadieron tablas y dos actas con el mismo nombre visible. El PDF sin texto se usó como control de ingestión por fuera de las 30 preguntas. El piloto incluye ocho preguntas de prosa, ocho de tabla, cuatro combinadas, cinco sin respuesta y cinco de conflicto.
+
+Cada pregunta fijó la selección, el estado, el contenido esperado y los pasajes de referencia con páginas físicas. Se ejecutó en dos bibliotecas aisladas, una por índice, con los mismos digests de Ollama. Se alternó el índice que se consultaba primero y se ejecutó una consulta a la vez. El cotejo distingue la llegada a la página correcta, la recuperación de los fragmentos de referencia, el contexto enviado y el respaldo efectivo de la respuesta publicada. Se aceptan citas equivalentes tras revisar el original. Los indicadores de anclas son coincidencias textuales y no sustituyen la revisión de significado.
+
+El manifiesto congelado y una copia local de los PDF están en `local/etapa43-fuente/reservado/`. Se pueden repetir las consultas con [el script de evaluación](../scripts/evaluar-reservado.py) y una carpeta de salida nueva.
+
+```powershell
+$salida = Join-Path 'local' ('etapa43-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+.\.venv\Scripts\python.exe -X utf8 -B .\scripts\evaluar-reservado.py --corpus .\local\etapa43-fuente\reservado\corpus.json --salida $salida
+```
+
+### Resultado del piloto
+
+Ollama evaluó cada caso una vez por índice con `qwen3:8b` y `qwen3-embedding:0.6b`. Se cotejó cada respuesta y sus citas contra el manifiesto. Para aprobar, la respuesta tenía que estar completa, limitarse a lo preguntado y permitir comprobar cada dato. Por ejemplo, una cita que solo contiene una fila no justifica que su cifra sea el máximo de toda la tabla. Las consultas con errores permanecen en el denominador.
+
+| Medida | Por bloques | Compactado |
+|---|---:|---:|
+| Prosa | 0/8 | 4/8 |
+| Tablas | 4/8 | 4/8 |
+| Preguntas combinadas | 0/4 | 1/4 |
+| Abstenciones correctas | 3/5 | 3/5 |
+| Conflictos atribuidos | 5/5 | 4/5 |
+| Total | **12/30** | **16/30** |
+| Referencias cuya página apareció entre los dos primeros resultados | 32/34 | 34/34 |
+| Referencias con anclas completas recuperadas y enviadas | 20/34 | 33/34 |
+| Errores técnicos | 0 | 2 |
+| Mediana interna de procesamiento | 1,56 s | 2,96 s |
+
+Diez preguntas pasaron con ambos índices, seis solo con el compactado, dos solo con el de bloques y doce con ninguno. Se verificaron los rangos de las 52 citas publicadas contra los originales. Todos los candidatos recuperados y todas las citas pertenecían a la selección. El rechazo del PDF sin texto pasó con ambos modos. Los tiempos son exploratorios y no sustituyen la medición controlada de la etapa 4.4.
+
+| Hallazgo | Evidencia del piloto |
+|---|---|
+| Fragmentos demasiado pequeños | En el PDF de Términos, el índice por bloques produjo 759 fragmentos con mediana de 4 caracteres. La página podía ser correcta y los dos candidatos insuficientes. El compactado produjo 7 fragmentos. |
+| Evidencia disponible, afirmación incompleta o cita insuficiente | El compactado recuperó el pasaje sobre cambios sin aviso y aun así se abstuvo. En otra consulta omitió dos apoyos que estaban en el contexto. |
+| Condiciones temporales | Ambos publicaron un código del día 14 al preguntar por el 15. En dos consultas por Aliso se abstuvieron a pesar de que la pregunta indicaba el mes. La estrategia tabular no enlaza el título de periodo con la fila. |
+| Operaciones y pares de fila y columna | Ambos omitieron una suma, citaron solo una fila para justificar un máximo y aplicaron ambas columnas a las dos filas en una consulta que pedía una métrica diferente por fila. |
+| Errores de generación | El compactado tuvo un rechazo por incompatibilidad entre estado y citas y un conflicto cuya generación se detuvo por repetición tras reintentar, aun con las dos cifras disponibles. |
+
+El total respondible con respaldo fue 4/20 por bloques y 9/20 compactado. Ambas configuraciones quedan por debajo del objetivo provisional de 18/20. El compactado mejora la recuperación y sirve como referencia del siguiente diagnóstico. La configuración de entrega queda pendiente. El orden de corrección prioriza el respeto de periodos y condiciones, el respaldo de citas, la relación entre filas y métricas, y la segmentación de prosa. Si se usan estos ejemplos para corregir el sistema, pasan a desarrollo y se prepara otro conjunto reservado para confirmar la mejora.
+
+El resumen, la calificación humana y las 60 fichas están en `local/etapa43-20261216-185144/`. El código del MVP se mantuvo durante la evaluación. Pasaron las 53 pruebas automatizadas y Ruff.
+
+### Resultado de las correcciones
+
+Se repitieron las 30 preguntas con los mismos PDF y modelos en ambos índices. Este conjunto vuelve a ser un conjunto de desarrollo porque sus fallos se usaron para ajustar el producto. Tras la primera repetición se endureció la comprobación de citas de una palabra y de preguntas causales explícitas. Los casos M02, N02 y P06 se reejecutaron con ambos índices. El comparativo conserva sus fichas finales y conserva por separado la ejecución completa.
+
+| Casos aprobados | Bloques antes | Bloques ahora | Compactado antes | Compactado ahora |
+|---|---:|---:|---:|---:|
+| Prosa | 0/8 | 0/8 | 4/8 | 2/8 |
+| Tablas | 4/8 | 8/8 | 4/8 | 8/8 |
+| Preguntas combinadas | 0/4 | 1/4 | 1/4 | 2/4 |
+| Abstenciones | 3/5 | 5/5 | 3/5 | 3/5 |
+| Conflictos atribuidos | 5/5 | 5/5 | 4/5 | 5/5 |
+| **Total** | **12/30** | **19/30** | **16/30** | **20/30** |
+
+- **Fechas y condiciones.** Ambos índices excluyeron el acta del 14 al preguntar por el 15 y devolvieron abstención sin citas. El filtro reconoce fechas expresas en español, meses y condiciones de turno. Para una fecha explícita, la cita debe incluirla. Si la fecha gobierna el pasaje de apertura, se conserva ese pasaje literal en la cita.
+- **Respaldo.** Las respuestas de prosa pasan por una segunda llamada local a Qwen que recibe únicamente la pregunta, la respuesta y sus citas literales. Una cita aislada de una palabra no basta para publicar una relación. En las preguntas causales de forma «por qué podrían…» se comprueba además que la cita mencione la acción y una razón. Son comprobaciones conservadoras y el cotejo humano sigue siendo necesario. El compactado todavía aprobó una respuesta que añadía un detalle sobre un recién graduado ausente del fragmento citado. También quedó incompleta la enumeración de ayudas que partía entre dos fragmentos.
+- **Tablas.** Las filas conservan el título contiguo y su rango. El plan asigna cada métrica a su fila y mes. Admitió una suma de dos filas nombradas y un máximo con las tres filas de una tabla completa. El máximo o mínimo examina hasta ocho candidatos cuando encuentra filas tabulares. Si falta parte de la tabla se abstiene. Las bibliotecas anteriores necesitan una nueva extracción para contar con los títulos y la cantidad de filas.
+- **Regresiones y coste.** El compactado ganó siete casos y perdió tres. Uno perdió respaldo, otro devolvió un estado de conflicto con una sola fuente y otro devolvió un estado incompatible con sus citas. Hubo cinco errores técnicos en el compactado y ninguno por bloques. Las medianas internas exploratorias de la corrida completa fueron 1,80 s y 3,28 s, frente a 1,56 s y 2,96 s en el piloto. La segunda llamada añade trabajo al responder en prosa. No se midió su coste aislado.
+
+Se cotejaron 53 citas y 236 rangos de la comparación. No hubo evidencia fuera de la selección. Pasaron 58 pruebas automatizadas y Ruff. El informe por pregunta está en `local/mejora43-20261216-185950/comparacion.json` y las fichas dirigidas en `local/mejora43-control-20261216-190342/`. La segmentación de prosa del índice por bloques y las citas de respuestas que necesitan varios fragmentos continúan siendo los principales pendientes de calidad. Los resultados sobre el conjunto ajustado suman 9/20 respondibles por bloques y 12/20 compactado. El objetivo provisional sigue siendo 18/20 en un conjunto independiente.
+
+### Segmentación de prosa y recuperación de citas
+
+El índice por bloques reconoce páginas en que pypdf separa muchas palabras en bloques pequeños. Al indexarlas reconstruye pasajes continuos con un mapa a los offsets originales. El índice compactado usa la misma proyección en todas las páginas con texto. El corte prefiere un final de oración dentro del límite de longitud. En el PDF de Términos, los fragmentos por bloques bajaron de 759 a 7. En el PDF sobre propiedad bajaron de 127 a 2. Las construcciones de tablas y citas al PDF mantienen su recorrido. [Arquitectura](05-arquitectura.md)
+
+Si una respuesta narrativa se trunca, omite el respaldo o trae una cita inválida, un intento de recuperación permite que Ollama seleccione identificadores de pasajes literales. Cada identificador se resuelve dentro del contexto enviado y se revalida. Un extracto subordinado puede ampliarse a su oración original para incluir el antecedente. Los errores del motor se siguen distinguiendo de una abstención.
+
+Se congelaron cuatro PDF sintéticos distintos y doce preguntas antes de la primera corrida. Se evaluaron con una copia de la versión anterior y con la versión nueva, usando los mismos modelos locales y el mismo manifiesto. Se repitieron además las 30 preguntas del piloto anterior en los dos índices para detectar regresiones. La muestra **reservada** es sintética. Los dos PDF reales de prosa del piloto aportan evidencia de regresión.
+
+### Comparación tras corregir la prosa
+
+| Conjunto | Por bloques, antes → ahora | Compactado, antes → ahora |
+|---|---:|---:|
+| Doce preguntas reservadas | **10/12 → 11/12** | **10/12 → 11/12** |
+| Prosa en el piloto anterior | **0/8 → 6/8** | **2/8 → 6/8** |
+| Piloto anterior completo | **19/30 → 27/30** | **20/30 → 26/30** |
+| Errores técnicos en el piloto anterior | **0 → 0** | **5 → 0** |
+
+Cada índice conservó sus aciertos anteriores. Ambos mantuvieron 8/8 en tablas y 5/5 en conflictos del piloto. Las abstenciones quedaron en 5/5 en los dos modos. En el conjunto reservado, la pregunta sobre una reserva de dos jornadas se recuperó con el reintento por identificadores. La anterior fallaba al generar o copiar la cita, según el modo. Las dos modalidades conservaron la selección y citaron el PDF original.
+
+En la consulta sobre el organismo que vigila los impuestos, la primera cita arrancaba en «donde» y omitía al organismo. Se ajustó la resolución del rango y se repitió la consulta con ambos índices. La cita final incluye el antecedente literal y conserva la página física. El comparativo incorpora ese control dirigido.
+
+Sigue fallando la pregunta reservada que pide una responsable y el motivo de un aplazamiento en dos documentos. El buscador recuperó la explicación del aplazamiento y omitió el pasaje de la responsable. En el piloto queda otra consulta combinada incompleta, una abstención con evidencia disponible y un detalle añadido sobre un recién graduado que la cita no sustenta. Una pregunta del piloto usa «negocio» para un texto que menciona una empresa y un emprendimiento. Se conservó el restaurante de la clave para el cómputo estricto, aunque la otra lectura es plausible.
+
+Se comprobaron 97 citas de las corridas nuevas y el control dirigido. Las medianas exploratorias del piloto fueron 3,06 s por bloques y 2,49 s compactado. La medición sigue siendo de API y no cubre consumo con navegador abierto. Pasaron 62 pruebas automatizadas. El comparativo por pregunta está en `local/prosa-actual-20261216-191022/comparacion.json` y enlaza las fichas de las bibliotecas aisladas. Los cuatro PDF reservados y su manifiesto están en `local/prosa-reservada/corpus/`.
+
+### Continuidad del trabajo
+
+El siguiente incremento es investigar la recuperación de evidencia repartida entre documentos y el respaldo de respuestas completas. El caso reservado R06 recuperó el motivo del aplazamiento y perdió el pasaje de la responsable. En el piloto, M02 perdió la cláusula antifraude y P06 publicó un detalle que la cita no justificaba. El caso M03 admite dos interpretaciones de «negocio» y requiere una pregunta más precisa para futuras evaluaciones.
+
+1. Reproducir cada fallo por separado con las fichas guardadas. Registrar selección, revisión, candidatos, pasajes enviados, respuesta, citas y salida de la revisión de respaldo. Comprobar el filtro de selección antes de ordenar.
+2. Probar una mejora acotada que recupere evidencia para cada parte de la pregunta y mantenga el presupuesto y la procedencia. Añadir controles de evidencia ausente, fuentes incompatibles, fechas y documentos excluidos. Una cita literal sigue necesitando revisión de pertinencia.
+3. Repetir las preguntas de desarrollo, la comparación de las 12 preguntas sintéticas y los controles A/B, tablas y conflictos. Los ejemplos usados para ajustar la solución dejan de ser independientes. Reservar PDF reales y preguntas nuevas antes de evaluar la mejora final.
+4. Medir las dos configuraciones con Edge abierto según la etapa 4.4 y repetir la matriz de aceptación con la versión elegida. Conservar como referencia la aceptación offline del 10 de diciembre, anterior a estos cambios.
+
+Los informes y las copias de los PDF están bajo `local/`, fuera de Git. Los cambios de código, pruebas y documentación aún aparecen sin confirmar en el repositorio. Para la prosa, «Volver a indexar» usa la representación existente. Las bibliotecas extraídas antes de la incorporación de títulos de tabla requieren volver a cargar el original para obtener esos títulos. La fecha de entrega, la rúbrica, el corpus definitivo y los umbrales acordados siguen pendientes.
+
+### 4.4 Medir rendimiento y elegir la configuración
+
+- [ ] Comparar bloques y compactación con el mismo hardware, Edge abierto, un solo trabajo pesado activo, modelos idénticos y orden alternado. Incluir extracción, indexación, tamaño en disco y consultas. Registrar modo real de cada índice, versión de código y modelos, tokens, recargas y tiempos por etapa. La referencia exploratoria de [2/12 frente a 7/12](15-evidencia-y-formatos.md#resultados-de-recuperación-híbrida) precede a los fragmentos por fila.
+- [ ] Investigar el aumento de indexación por bloques de 11,70 a 26,81 s. Proponer tres ingestas limpias, tres arranques en frío verificados y veinte consultas en caliente por modo. Publicar valores individuales, p50, p95, número de observaciones, picos de RAM y VRAM y limitaciones del muestreo. Separar recargas y errores. La referencia de Edge fue 24,29 s en frío y p50 de 1,78 s en caliente sobre B.
+- [ ] Probar una copia de una biblioteca anterior. «Volver a indexar» reutiliza la extracción guardada y por sí solo no añade filas ausentes. Documentar la actualización desde originales, conservación de la biblioteca anterior y vuelta atrás. Verificar que una reindexación no duplique fragmentos y que el usuario sepa qué revisión consulta.
+
+**Salida.** Elegir por calidad y aislamiento primero, rendimiento después. Descartar variantes que incumplan los criterios acordados. Si ninguna pasa, clasificar las pérdidas por pregunta y volver a 4.2 con ejemplos de desarrollo. Si empatan sin beneficio medible, conservar el valor predeterminado. Documentar la decisión, el coste, los límites y la reversión.
 
 ## 5. Verificar la entrega en Windows
 
-- Revisar los 16 escenarios de aceptación con una fila por criterio, evidencia, versión, resultado y cualquier pendiente. Comprobar específicamente los pasajes que cruzan páginas, la navegación por teclado, el foco, la cola y los límites de carga.
-- Repetir la aceptación sin Internet con Edge y Ollama sobre la configuración de entrega. Incluir retirada durante una consulta, reintentos, reinicio, documentos con nombres iguales e instrucciones incrustadas. Contrastar las mediciones con la referencia del 10 de diciembre.
-- Ejecutar las pruebas automatizadas y Ruff. Verificar las instrucciones de arranque desde el entorno bloqueado. Actualizar README, arquitectura, guía de demostración y resultados con las versiones probadas y los límites conocidos.
+### 5.1 Revisar el recorrido de uso
+
+- [ ] Desde una biblioteca vacía, recorrer con teclado la carga, indexación, selección, consulta, apertura de la página, retorno, reintento y eliminación. Probar zoom, foco tras actualizaciones, mensajes de error y desambiguación de archivos con el mismo nombre.
+- [ ] Comprobar con dos trabajos que la cola y la biblioteca responden. Ensayar cancelación por retirada, reinicio y límites de tamaño, páginas y fragmentos. Corregir primero pérdidas de datos, fugas, bloqueos o estados engañosos.
+
+### 5.2 Repetir la aceptación offline
+
+Ejecutar en Windows PowerShell 5.1 con el entorno reproducible preparado, la configuración elegida, Edge abierto y Ollama local. Repetir el [procedimiento de aceptación](13-aceptacion-windows.md) sin Internet. Añadir a los controles sintéticos un recorrido de tabla, conflicto y abstención con los PDF autorizados. Comprobar destinos e intentos salientes de navegador y procesos, registrar cobertura y limitaciones del método y contrastar los tiempos con la referencia anterior.
+
+### Matriz de cierre
+
+La columna central resume la evidencia previa. Al ejecutar la versión candidata, añadir por fila versión, resultado, ubicación del informe y cualquier incidencia. Las pruebas previas proceden de la [suite de integración](../tests/integration/test_document_library.py), las [pruebas unitarias](../tests/unit/), la [aceptación del 10 de diciembre](13-aceptacion-windows.md#resultado-verificado) y el [diagnóstico del 14](#comparación-final-con-la-etapa-1).
+
+| Criterio | Evidencia previa | Verificación de entrega |
+|---|---|---|
+| CA-01 | Carga y original | Desde vacío hasta documento seleccionable, bytes idénticos |
+| CA-02 | PDF rechazados y mixtos | Confirmar mensajes, límites y exclusión de páginas sin texto |
+| CA-03 | Rangos y página física | Cotejar dos páginas y folios distintos en el visor |
+| CA-04 | Filtro A/B antes del top‑k | Repetir con filas y revisiones excluidas |
+| CA-05 | Vectores inválidos y cambio de modelo | Rechazar incompatibilidad y recuperar sin índice parcial |
+| CA-06 | Literalidad y tabla | Verificar respuesta, columna, unidad y atribución juntas |
+| CA-07 | Abstención A | Selección vacía, pregunta vacía, documento no listo y dato ausente |
+| CA-08 | Descarte por presupuesto | Impedir citar lo descartado, incluido el encabezado |
+| CA-09 | Seis conflictos de desarrollo | Atribuciones, coincidencias y periodos en fuentes nuevas |
+| CA-10 | Fallos simulados y reintento | Diagnóstico y recuperación con motor local en entorno de prueba |
+| CA-11 | Retirada y persistencia | Borrar durante consulta, invalidar cita previa y comprobar tras reinicio |
+| CA-12 | Interrupción simulada | Reintentar y comparar localizadores con biblioteca limpia |
+| CA-13 | Recorrido offline anterior | Repetir con la versión candidata e inspección de comunicaciones |
+| CA-14 | Métricas y consumo anteriores | Exportar modo efectivo, versiones, muestras, errores y percentiles |
+| CA-15 | Cola y límites parciales | Dos trabajos, teclado, foco visible y rechazo de carga excesiva |
+| CA-16 | Marcado e instrucción incrustada | Nombres iguales, texto inerte, selección y originales correctos |
+
+### 5.3 Preparar la entrega
+
+- [ ] Ejecutar pytest, Ruff y la revisión de resultados. Probar el arranque siguiendo el README desde un entorno limpio preparado para uso offline. Excluir datos privados, pesos e informes con texto documental del material distribuible.
+- [ ] Alinear requisitos, arquitectura y README con lo verificado. Entregar guía de instalación, operación, recuperación y límites, matriz con evidencias, informe de calidad y recursos, guion de demostración y los materiales que exija la rúbrica.
 
 **Cierre.** Cada requisito obligatorio tiene una prueba satisfactoria o una excepción explícitamente acordada. La demostración se puede repetir y la entrega está contrastada con la rúbrica. [Procedimiento de Windows](13-aceptacion-windows.md) · [Estándares de pruebas](12-estandares.md)
 
 ## Decisiones del propietario
 
-La fecha exacta y la rúbrica determinarán el calendario y los entregables académicos. El corpus y los umbrales definitivos se necesitan para cerrar la etapa 4. El nombre del producto sigue pendiente para la presentación. Las tres primeras etapas pueden comenzar con los archivos disponibles.
+Antes de la evaluación definitiva se necesitan PDF autorizados, criterios de calidad y límites de rendimiento acordados. La fecha y la rúbrica siguen pendientes para ajustar calendario y entregables. El nombre puede esperar hasta preparar la presentación.
 
 Grafos, OCR, formatos adicionales, historial persistente y aceptación en Mac quedan fuera del alcance aprobado para este cierre. Se reconsiderarán si la rúbrica o un caso real justifican ampliar el proyecto.

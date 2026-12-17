@@ -74,6 +74,15 @@ def fixture(lines):
     return buf.getvalue()
 
 
+def paginated(*pages):
+    writer = PdfWriter()
+    for lines in pages:
+        writer.add_page(PdfReader(io.BytesIO(fixture(lines))).pages[0])
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
 EXTRA_TABLES = {
     "R": [
         "Equipo          Media (ms)        Req/s",
@@ -103,6 +112,27 @@ EXTRA_CASES = {
         "V",
         "Según la tabla, ¿cuál fue el caudal en L/s de Mirador?",
         "Mirador 16,3 L/s V p. 1",
+    ),
+    "metrica-ausente": (
+        "R",
+        "¿Cuál es la columna Mediana (ms) para Cobalto en la tabla?",
+        "Insuficiente sin citas.",
+    ),
+    "unidad-distinta": (
+        "R",
+        "¿Cuál es la media en segundos (s) de Cobalto en la tabla?",
+        "Insuficiente sin citas.",
+    ),
+    "fila-homonima": (
+        "P",
+        "¿Cuál es la media en ms de Cobalto en la tabla?",
+        "Insuficiente sin citas.",
+    ),
+    "narrativa": ("P", "¿Por qué se instaló Cobalto?", "Sustituye al sensor averiado, p. 3."),
+    "multipagina": (
+        "M",
+        "¿Cuál es el máximo de solicitudes por turno diurno en mayo y en junio?",
+        "Mayo 18 página física 1, junio 24 página física 2.",
     ),
 }
 FACTS = {
@@ -185,10 +215,19 @@ def query(client, ids, pages, selection, question, expected, reverse=False, neut
             {k: v for k, v in hit.items() if k not in ("proyeccion", "rangos")} for hit in hits
         ]
         prompt, sent = build(text, hits)
+        trace["contexto"] = json.loads(prompt)
         trace["enviados"] = {key: hits.index(hit) for key, hit in sent.items()}
         return prompt, sent
 
     def generate(system, prompt, schema, **kwargs):
+        if schema.get("title") == "SupportReview":
+            trace["revision_contexto"] = json.loads(prompt)
+            trace["revision_cruda"] = chat(system, prompt, schema, **kwargs)
+            return trace["revision_cruda"]
+        if schema.get("title") == "EvidenceAnswer":
+            trace["reintento_contexto"] = json.loads(prompt)
+            trace["reintento_cruda"] = chat(system, prompt, schema, **kwargs)
+            return trace["reintento_cruda"]
         trace["contexto"] = json.loads(prompt)
         trace["cruda"] = chat(system, prompt, schema, **kwargs)
         return trace["cruda"]
@@ -221,6 +260,12 @@ def write(path, data):
 
 def pipeline(folder, documents, compact, passages):
     documents = documents | {label: fixture(lines) for label, lines in EXTRA_TABLES.items()}
+    documents["M"] = paginated(["Folio 71", FACTS["D"]], ["Folio 72", FACTS["G"]])
+    documents["P"] = paginated(
+        ["Registro de mayo", *EXTRA_TABLES["R"]],
+        ["Registro de junio", *[line.replace("2,15", "4,25") for line in EXTRA_TABLES["R"]]],
+        ["Folio 93", "Se instalo Cobalto para sustituir al sensor averiado."],
+    )
     if not compact:
         documents.update({key: fixture([fact]) for key, fact in FACTS.items()})
     app = create_app(folder, compact_pages=compact)
