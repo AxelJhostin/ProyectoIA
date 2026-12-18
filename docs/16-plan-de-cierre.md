@@ -1,6 +1,6 @@
 # Plan de cierre del MVP en Windows
 
-**16 de diciembre de 2026 · Prosa y citas verificadas con un conjunto nuevo y el piloto anterior · Configuración de entrega por decidir.** Falta medir el rendimiento en condiciones controladas, ampliar la evaluación independiente con PDF reales y repetir la aceptación final en Windows. [Comparación tras corregir la prosa](#comparación-tras-corregir-la-prosa) · [Matriz de cierre](#matriz-de-cierre)
+**17 de diciembre de 2026 · Evaluación con PDF reales y Edge · Bloques como candidato a entrega.** La evaluación encontró cruces de métricas y periodos que siguen pendientes. Falta repetir la aceptación final en Windows tras corregirlos. [Evaluación con PDF reales y Edge](#evaluación-con-pdf-reales-y-edge) · [Matriz de cierre](#matriz-de-cierre)
 
 Se trabajará una etapa a la vez. Al terminar cada una, registrar qué cambió, qué pasó, qué falló por pregunta y qué decisión se desprende de los resultados. Si una corrección rompe un control anterior, resolver la regresión antes de promoverla al MVP. Los criterios de cierre siguientes son propuestas de trabajo y se ajustarán a la rúbrica cuando esté disponible.
 
@@ -272,7 +272,7 @@ Se comprobaron 97 citas de las corridas nuevas y el control dirigido. Las median
 
 ### Continuidad del trabajo
 
-El siguiente incremento es investigar la recuperación de evidencia repartida entre documentos y el respaldo de respuestas completas. El caso reservado R06 recuperó el motivo del aplazamiento y perdió el pasaje de la responsable. En el piloto, M02 perdió la cláusula antifraude y P06 publicó un detalle que la cita no justificaba. El caso M03 admite dos interpretaciones de «negocio» y requiere una pregunta más precisa para futuras evaluaciones.
+El incremento del 17 de diciembre partió de fallos de recuperación entre documentos y de respaldo de respuestas compuestas. El caso reservado R06 recuperó el motivo del aplazamiento y perdió el pasaje de la responsable. En el piloto, M02 perdió la cláusula antifraude y P06 publicó un detalle que la cita no justificaba. El caso M03 admite dos interpretaciones de «negocio» y requiere una pregunta más precisa para futuras evaluaciones.
 
 1. Reproducir cada fallo por separado con las fichas guardadas. Registrar selección, revisión, candidatos, pasajes enviados, respuesta, citas y salida de la revisión de respaldo. Comprobar el filtro de selección antes de ordenar.
 2. Probar una mejora acotada que recupere evidencia para cada parte de la pregunta y mantenga el presupuesto y la procedencia. Añadir controles de evidencia ausente, fuentes incompatibles, fechas y documentos excluidos. Una cita literal sigue necesitando revisión de pertinencia.
@@ -281,13 +281,59 @@ El siguiente incremento es investigar la recuperación de evidencia repartida en
 
 Los informes y las copias de los PDF están bajo `local/`, fuera de Git. Los cambios de código, pruebas y documentación aún aparecen sin confirmar en el repositorio. Para la prosa, «Volver a indexar» usa la representación existente. Las bibliotecas extraídas antes de la incorporación de títulos de tabla requieren volver a cargar el original para obtener esos títulos. La fecha de entrega, la rúbrica, el corpus definitivo y los umbrales acordados siguen pendientes.
 
+### Comprobación de la recuperación por partes
+
+Se verificaron nueve preguntas con los dos índices y los mismos modelos locales. La búsqueda para generación puede escoger un pasaje por cada interrogativa explícita, con dos pasajes en total. El filtro de documentos y revisiones listas se aplica a cada parte antes de ordenar. Una búsqueda que devuelve los mismos pasajes conserva el orden y las instrucciones de la consulta global. [Arquitectura](05-arquitectura.md)
+
+| Caso | Resultado |
+|---|---|
+| R06, devoluciones y aplazamiento | Ambos índices recuperaron la página de devoluciones y la del aplazamiento. Respondieron las dos partes con sus páginas. |
+| R05, dos páginas de un documento | Ambos conservaron el acierto. Una versión intermedia cambió las instrucciones pese a recuperar los mismos pasajes y causó una abstención. La versión final conserva el contexto original en ese caso. |
+| M02, correo y comprobación antifraude | Ambos recuperaron los dos pasajes. Por bloques citó ambos datos. En compactado, el verificador exigió una cita sobre el correo y devolvió insuficiente tras el reintento. |
+| R07, R08, R09, R12 y M04 | Los dos índices mantuvieron las abstenciones por fecha y exclusión, el conflicto fechado y las respuestas de tabla. |
+| M03, negocio y suscripción | La pregunta permite interpretar «negocio» como empresa o emprendimiento. Por bloques cambió su respuesta con los mismos pasajes enviados. Los dos índices eligieron la empresa. La clave congelada espera el restaurante. |
+
+Se cotejaron 26 citas contra los PDF y se comprobó que procedían de la selección y del contexto enviado. Pasaron 66 pruebas automatizadas y Ruff. Los ensayos fueron consultas dirigidas por API. La medición de rendimiento con Edge y una evaluación independiente de respuestas compuestas con PDF reales siguen pendientes. La comparación está en `local/recuperacion-final-20261217-193742/comparacion.json` y el control dirigido de M02 está en `local/recuperacion-correo-20261217-194049/`. Los ejemplos de R06 y M02 se usaron para ajustar la recuperación y pasan a desarrollo.
+
 ### 4.4 Medir rendimiento y elegir la configuración
 
-- [ ] Comparar bloques y compactación con el mismo hardware, Edge abierto, un solo trabajo pesado activo, modelos idénticos y orden alternado. Incluir extracción, indexación, tamaño en disco y consultas. Registrar modo real de cada índice, versión de código y modelos, tokens, recargas y tiempos por etapa. La referencia exploratoria de [2/12 frente a 7/12](15-evidencia-y-formatos.md#resultados-de-recuperación-híbrida) precede a los fragmentos por fila.
+- [x] Comparar bloques y compactación con el mismo hardware, Edge abierto, un solo trabajo pesado activo, modelos idénticos y orden alternado. Se registraron extracción, indexación, tamaño en disco, consultas, versiones, tokens, recargas y tiempos por etapa. La referencia anterior de [2/12 frente a 7/12](15-evidencia-y-formatos.md#resultados-de-recuperación-híbrida) precede a los fragmentos por fila.
 - [ ] Investigar el aumento de indexación por bloques de 11,70 a 26,81 s. Proponer tres ingestas limpias, tres arranques en frío verificados y veinte consultas en caliente por modo. Publicar valores individuales, p50, p95, número de observaciones, picos de RAM y VRAM y limitaciones del muestreo. Separar recargas y errores. La referencia de Edge fue 24,29 s en frío y p50 de 1,78 s en caliente sobre B.
 - [ ] Probar una copia de una biblioteca anterior. «Volver a indexar» reutiliza la extracción guardada y por sí solo no añade filas ausentes. Documentar la actualización desde originales, conservación de la biblioteca anterior y vuelta atrás. Verificar que una reindexación no duplique fragmentos y que el usuario sepa qué revisión consulta.
 
 **Salida.** Elegir por calidad y aislamiento primero, rendimiento después. Descartar variantes que incumplan los criterios acordados. Si ninguna pasa, clasificar las pérdidas por pregunta y volver a 4.2 con ejemplos de desarrollo. Si empatan sin beneficio medible, conservar el valor predeterminado. Documentar la decisión, el coste, los límites y la reversión.
+
+#### Evaluación con PDF reales y Edge
+
+El corpus reúne tres publicaciones históricas en español del INE de España, con 17 páginas y datos de diciembre y del conjunto de 2024. El manifiesto fija los hashes, las selecciones, las preguntas, las cifras y los pasajes esperados. Incluye 16 preguntas, con cuatro de prosa, cuatro de tabla, cuatro combinadas y cuatro sin evidencia disponible. Los documentos comparten tema para probar el aislamiento entre métricas parecidas y la distinción entre periodos. [FRONTUR](https://www.ine.es/dyngs/Prensa/es/FRONTUR1224.pdf) · [EGATUR](https://www.ine.es/dyngs/Prensa/es/EGATUR1224.pdf) · [Coyuntura Turística Hotelera](https://www.ine.es/dyngs/Prensa/es/CTH1224.pdf)
+
+Se preparó una biblioteca temporal por índice. Una ventana de Edge cargó la interfaz local durante las consultas, que se enviaron mediante la API de prueba en proceso. Se alternó qué índice se consultaba primero y se usaron los mismos digests de Ollama. La medición principal usa el tiempo interno de procesamiento. Las muestras de RAM y GPU corresponden al sistema completo, con la actividad de Edge y los procesos de fondo. Cada modo tiene una ingesta del corpus y veinte consultas en la serie en caliente, cuatro de ellas repeticiones para medir tiempos. La comparación de calidad usa las primeras 16 respuestas de cada modo. La sesión de Edge estuvo conectada a la interfaz de loopback y todavía queda por repetir la aceptación con Internet desconectado.
+
+| Medida | Por bloques | Compactado |
+|---|---:|---:|
+| Respuestas con cita que identifica la cifra, métrica y periodo | 2/12 | 1/12 |
+| Respuestas con cifras correctas verificables al abrir la página original | 5/12 | 2/12 |
+| Abstenciones correctas | 4/4 | 4/4 |
+| Referencias completas enviadas según las anclas del manifiesto | 10/16 | 7/16 |
+| Citas publicadas y cotejadas, incluidas repeticiones | 14 | 16 |
+| Ingesta del corpus, una ejecución por modo | 14,25 s | 11,39 s |
+| Fragmentos y tamaño de SQLite | 77 y 452 KiB | 76 y 448 KiB |
+| Consultas con los dos modelos residentes | 19 | 20 |
+| Procesamiento residente p50 | 9,34 s | 10,94 s |
+| Procesamiento residente p95 | 17,11 s | 20,33 s |
+| Procesamiento en frío p50, tres repeticiones | 31,88 s | 30,14 s |
+| Pico de RAM del sistema durante consultas | 15,41 GiB | 15,43 GiB |
+| Pico de GPU dedicada del sistema durante consultas | 7,55 GiB | 7,55 GiB |
+
+Hubo 319 muestras con Edge detectado en la serie de ingesta y consultas. La RAM total visible fue de 15,80 GiB y el pico de GPU compartida durante consultas fue de 1,26 GiB en ambos modos. Con 19 y 20 observaciones residentes, el p95 describe la cola de esta muestra. Las cuatro abstenciones incluyeron dos preguntas cuya respuesta estaba en un PDF excluido. El cotejo comprobó que las 30 citas eran literales y pertenecían a los pasajes enviados y a la selección. El monitor también observó conexiones fuera de loopback en un proceso monitorizado durante la sesión conectada. La verificación de comunicaciones queda en la prueba offline.
+
+La serie en frío usó copias de las bibliotecas indexadas y una pregunta que ambos índices habían contestado correctamente en caliente. Se comprobó que los dos modelos estaban descargados de RAM antes de cada ejecución y se alternó el orden. Los tiempos por bloques fueron 32,30, 31,88 y 31,64 s. Los del compactado fueron 30,37, 30,14 y 30,14 s. Los seis resultados respondieron y el muestreador detectó Edge en todas las muestras de ese recorrido. Con tres repeticiones por modo, la comparación en frío describe esa pregunta.
+
+El problema principal es semántico. Ambos modos asignaron a diciembre un valor de RevPAR del año completo. En otras preguntas se vinculó una facturación nacional con un destino que aparecía en una métrica de ocupación. El compactado llegó a interpretar un conteo de turistas como millones de euros. Algunas citas conservaban la fila de tabla sin sus encabezados. En dos consultas, la fila recuperada carecía de encabezados identificados y el sistema se abstuvo. Los tres PDF provienen de una sola institución. El corpus contiene preguntas combinadas y controles de ausencia y exclusión. La verificación de conflictos reales sigue pendiente en un conjunto independiente.
+
+**Recomendación.** Mantener el índice por bloques como candidato para la entrega. En este corpus recuperó más referencias, produjo más respuestas verificables y tuvo menor latencia residente. La compactación fue más rápida en la consulta en frío y en la ingesta medida. La diferencia de tamaño es de 4 KiB. Ambos modos están por debajo de la meta de calidad del plan. Antes de promover la versión hay que asociar de forma explícita la cifra a su fila, encabezado, periodo y unidad, y comprobarlo con preguntas nuevas. La presión de RAM y GPU también debe quedar visible en la aceptación final.
+
+El manifiesto y los scripts utilizados están en `local/entrega-ine/`. Las 40 consultas de la serie en caliente, el cotejo de las primeras 32, las muestras y `comparacion.json` están en `local/entrega-ine-20261217-194637/medicion/`. Las seis consultas en frío y sus muestras están en `local/entrega-ine-frio-20261217-195408/medicion/`. Pasaron 66 pruebas automatizadas y las comprobaciones de Ruff.
 
 ## 5. Verificar la entrega en Windows
 

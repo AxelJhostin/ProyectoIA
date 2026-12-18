@@ -7,8 +7,14 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from consulta_documental.consultas.conditions import compatible, dates, supports_requested_cause
+from consulta_documental.consultas.conditions import (
+    compatible,
+    dates,
+    supports_requested_cause,
+    supports_requested_channel,
+)
 from consulta_documental.consultas.metrics import QueryMetrics
+from consulta_documental.consultas.questions import question_parts
 from consulta_documental.consultas.retrieval import search
 from consulta_documental.documentos.provenance import SourceRange
 from consulta_documental.documentos.segmentation import SENTENCE_END
@@ -135,9 +141,12 @@ def check_scope(library: Library, scope: dict[str, str]) -> None:
 
 
 def text_system(hits: list[dict]) -> str:
-    if len({hit.get("documento_id") for hit in hits}) > 1:
-        return COMPARISON_SYSTEM
-    return SYSTEM
+    system = COMPARISON_SYSTEM if len({hit.get("documento_id") for hit in hits}) > 1 else SYSTEM
+    if any(hit.get("recuperado_por_partes") for hit in hits):
+        system += (
+            " Responde las dos preguntas con sus citas. Si falta evidencia para una, abstente."
+        )
+    return system
 
 
 def build_context(question: str, hits: list[dict]) -> tuple[str, dict[str, dict]]:
@@ -350,7 +359,10 @@ def check_support(question: str, answer: Answer, metrics: QueryMetrics) -> Answe
     # An isolated word in prose cannot establish a relationship by itself.
     if any(len(citation.texto.split()) < 2 for citation in answer.citas):
         return insufficient
-    if not supports_requested_cause(question, [citation.texto for citation in answer.citas]):
+    quotes = [citation.texto for citation in answer.citas]
+    if not supports_requested_cause(question, quotes):
+        return insufficient
+    if question_parts(question) and not supports_requested_channel(question, quotes):
         return insufficient
     if dates(question) and any(
         not compatible(question, citation.texto) for citation in answer.citas

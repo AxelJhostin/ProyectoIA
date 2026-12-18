@@ -11,6 +11,7 @@ MONTHS = (
 MONTH = r"\b(?:" + "|".join(MONTHS) + r")\b"
 DATE = re.compile(rf"\b(\d{{1,2}}) de ({MONTH[2:-2]})(?: de(?:l)? (\d{{4}}))?\b")
 SHIFTS = {"diurn": "dia", "nocturn": "noche"}
+CHANNEL = re.compile(r"\b(?:por(?: medio de)?|via|mediante)\s+(?:el\s+)?(correo|telefono|sms)\b")
 MODAL_CAUSE = re.compile(r"\bpor que (?:se )?podri\w* ([a-z]{3,}?)(?:ar|er|ir)(?:l[ao]s?|se)?\b")
 
 
@@ -62,3 +63,8 @@ def supports_requested_cause(question: str, quotes: list[str]) -> bool:
         if not any(mention.search(quote) and reason.search(quote) for quote in normalized):
             return False
     return True
+
+
+def supports_requested_channel(question: str, quotes: list[str]) -> bool:
+    requested = set(CHANNEL.findall(terms(question)))
+    return requested.issubset(CHANNEL.findall(terms(" ".join(quotes))))

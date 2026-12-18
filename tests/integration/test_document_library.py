@@ -200,10 +200,14 @@ def fake_embeddings(monkeypatch):
                         }[kind]
                     )
                 else:
-                    first_two = (
-                        [1, 0] if ("ZAFIRO" in text or text.startswith("Instruct:")) else [0, 1]
+                    vector = (
+                        remote["vector"](text)
+                        if "vector" in remote
+                        else (
+                            [1, 0] if ("ZAFIRO" in text or text.startswith("Instruct:")) else [0, 1]
+                        )
                     )
-                    vectors.append(first_two + [0] * (DIMENSIONS - 2))
+                    vectors.append(vector + [0] * (DIMENSIONS - len(vector)))
             result = {"model": model, "embeddings": vectors, "prompt_eval_count": 12}
         return io.BytesIO(json.dumps(result).encode("utf-8"))
 
@@ -610,6 +614,71 @@ def test_bad_quote_retries_with_sent_references_and_still_validates_the_answer(
     assert result["respuesta"] == QUOTE
     (quote,) = result["citas"]
     assert quote["id"] == "S1" and quote["pagina"] == 3 and QUOTE in quote["texto"]
+
+
+def test_compound_question_recovers_each_part_within_the_selected_revisions(
+    tmp_path, fake_embeddings, monkeypatch
+):
+    archive = "La coordinadora del archivo autoriza las devoluciones."
+    inspection = "La inspección de ductos se aplaza para proteger al personal."
+    similar = "La inspección de ductos se realiza en el taller."
+    excluded = "El director autoriza las devoluciones."
+    originals = iter([[archive], [inspection, similar], [excluded]])
+    question = "¿Quién autoriza las devoluciones y por qué podrían aplazar la inspección de ductos?"
+    global_vector = [0, 1, 0]
+
+    def extract(_path, revision, _limit):
+        return [page_blocks(text, revision, page) for page, text in enumerate(next(originals), 1)]
+
+    def vector(text):
+        if text.startswith("Instruct:"):
+            if text.endswith(question):
+                return global_vector
+            return [1, 0, 0] if text.endswith("¿Quién autoriza las devoluciones?") else [0, 1, 0]
+        return {
+            archive: [0.8, 0, 0.6],
+            inspection: [0, 0.8, 0.6],
+            similar: [0, 1, 0],
+            excluded: [1, 0, 0],
+        }[text]
+
+    def chat(body):
+        sources = json.loads(body["messages"][1]["content"])["fuentes"]
+        quotes = {source["texto"]: source for source in sources}
+        assert excluded not in quotes
+        if archive not in quotes:
+            return model_response("insuficiente", "", [])
+        assert set(quotes) == {archive, inspection}
+        if global_vector[0]:
+            assert sources[0]["texto"] == inspection
+            assert "Responde las dos preguntas" not in body["messages"][0]["content"]
+        return model_response(
+            "respuesta",
+            "Autoriza la coordinadora y el aplazamiento protege al personal.",
+            [quotes[archive], quotes[inspection]],
+        )
+
+    monkeypatch.setattr(api, "extract_pages", extract)
+    fake_embeddings.update(vector=vector, chat=chat)
+    with client(api.create_app(tmp_path)) as http:
+        a = indexed_pdf(http, ORIGINAL, "Archivo.pdf")
+        b = indexed_pdf(http, SECOND, "Taller.pdf")
+        indexed_pdf(http, ORIGINAL, "Excluido.pdf")
+        body = {"pregunta": question, "documentos": [a, b]}
+        global_search = http.post("/api/v1/search", json=body).json()
+        assert [hit["documento_id"] for hit in global_search] == [b, b]
+        receipt = http.post("/api/v1/queries", json=body).json()
+        answer = wait_for_query(http, "/api/v1/queries/" + receipt["consulta_id"])["resultado"]
+        assert answer["estado"] == "respuesta"
+        assert {cite["documento_id"] for cite in answer["citas"]} == {a, b}
+        receipt = http.post("/api/v1/queries", json=body | {"documentos": [b]}).json()
+        answer = wait_for_query(http, "/api/v1/queries/" + receipt["consulta_id"])["resultado"]
+        assert answer["estado"] == "insuficiente" and answer["citas"] == []
+
+        global_vector[:] = [0.68, 0.8, 0.6]
+        receipt = http.post("/api/v1/queries", json=body).json()
+        answer = wait_for_query(http, "/api/v1/queries/" + receipt["consulta_id"])["resultado"]
+        assert answer["estado"] == "respuesta"
 
 
 def wait_for_deletion(http, job_id):
